@@ -35,3 +35,4 @@ print("\nPlacing your piece on Route 1...\n")
 piece1.place_on_route(route1)
 
 piece1.display_info()
+input("Press Enter to quit")

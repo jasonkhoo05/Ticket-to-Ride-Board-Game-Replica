@@ -25,3 +25,13 @@ class TrainCarPiece:
             print("TrainCarPiece ID:", self.piece_colour)
             print("Status: Placed")
             print("Route:", self.current_route.city1, "-", self.current_route.city2)
+
+colour = input("Enter the colour of the train car piece: ")
+route1 = Route("R1", "Paris", "Berlin", 3)
+piece1 = TrainCarPiece(colour)
+
+piece1.display_info()
+print("\nPlacing your piece on Route 1...\n")
+piece1.place_on_route(route1)
+
+piece1.display_info()

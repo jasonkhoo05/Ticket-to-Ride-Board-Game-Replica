@@ -1,0 +1,7 @@
+1) Open a terminal
+2) Navigate to the directory that your code is in (E.g. prototypes\KhooShuaiQi_prototype\TrainCarPiece_Prototype.py)
+3) Install the pyinstaller package by running: "pip install pyinstaller"
+4) Run the following command to create the executable: "pyinstaller TrainCarPiece_Prototype.py --onefile"
+5) Now, you will have two new folders called "build" and "dist", the executable file will be in "dist" folder
+
+Note: I have already done this on my own and have pushed the executable in the repository

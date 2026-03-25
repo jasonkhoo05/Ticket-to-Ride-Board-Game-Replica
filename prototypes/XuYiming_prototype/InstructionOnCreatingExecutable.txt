@@ -1,0 +1,5 @@
+1. Open a terminal
+2. Navigate to the folder containing DrawTrainCard.py
+3. Install pyinstaller by running: pip install pyinstaller
+4. Run: pyinstaller DrawTrainCard.py --onefile
+5. The executable file will be generated in the dist folder

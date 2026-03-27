@@ -1,5 +1,5 @@
 1) Open a terminal
-2) Navigate to the directory that your code is in (E.g. prototypes\IanNathanealLukose_prototype\InteractiveTrainCarPiecePlacer.py)
+2) Navigate to the directory that your code is in (E.g. prototypes\IanNathanealLukose_prototype)
 3) Install the pyinstaller package by running: "pip install pyinstaller"
-4) Run the following command to create the executable: "pyinstaller InteractiveTrainCarPiecePlacer.py --onefile"
+4) Run the following command to create the executable: "pyinstaller RouteNetwork.py --onefile"
 5) Now, you will have two new folders called "build" and "dist", the executable file will be in "dist" folder

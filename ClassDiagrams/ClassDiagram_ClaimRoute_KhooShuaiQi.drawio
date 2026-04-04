@@ -223,7 +223,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="Initial draft" id="11qFCPdWKWeWhDvNWc7B">
-    <mxGraphModel dx="3078" dy="2273" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1359" dy="2082" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="lfPIILtapktHgniie1MX-0" />
         <mxCell id="lfPIILtapktHgniie1MX-1" parent="lfPIILtapktHgniie1MX-0" />
@@ -456,6 +456,21 @@
         </mxCell>
         <mxCell id="FKP1CpHZ6lZyBDtl9LUO-12" parent="FKP1CpHZ6lZyBDtl9LUO-9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ getPointsForLength(length: int) : int" vertex="1">
           <mxGeometry height="32" width="220" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="8_e_v9AYDvsBdio23KU0-0" parent="lfPIILtapktHgniie1MX-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="LocomotiveCard" vertex="1">
+          <mxGeometry height="100" width="208" x="350" y="1160" as="geometry" />
+        </mxCell>
+        <mxCell id="8_e_v9AYDvsBdio23KU0-1" parent="8_e_v9AYDvsBdio23KU0-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="none" vertex="1">
+          <mxGeometry height="26" width="208" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="8_e_v9AYDvsBdio23KU0-2" parent="8_e_v9AYDvsBdio23KU0-0" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="208" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="8_e_v9AYDvsBdio23KU0-3" parent="8_e_v9AYDvsBdio23KU0-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ matches(colour: CardColour) : bool" vertex="1">
+          <mxGeometry height="40" width="208" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="8_e_v9AYDvsBdio23KU0-4" edge="1" parent="lfPIILtapktHgniie1MX-1" source="8_e_v9AYDvsBdio23KU0-0" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.512;entryY=1.024;entryDx=0;entryDy=0;entryPerimeter=0;endArrow=block;endFill=0;startSize=6;endSize=13;" target="lfPIILtapktHgniie1MX-48">
+          <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

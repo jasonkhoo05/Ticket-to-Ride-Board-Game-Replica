@@ -223,7 +223,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="Initial draft" id="11qFCPdWKWeWhDvNWc7B">
-    <mxGraphModel dx="2263" dy="1879" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1011" dy="212" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="lfPIILtapktHgniie1MX-0" />
         <mxCell id="lfPIILtapktHgniie1MX-1" parent="lfPIILtapktHgniie1MX-0" />
@@ -311,7 +311,7 @@
           <mxGeometry height="52" width="280" y="78" as="geometry" />
         </mxCell>
         <mxCell id="lfPIILtapktHgniie1MX-22" parent="lfPIILtapktHgniie1MX-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="RouteClaimValidator" vertex="1">
-          <mxGeometry height="200" width="430" x="-145" y="-40" as="geometry" />
+          <mxGeometry height="200" width="430" x="-420" y="530" as="geometry" />
         </mxCell>
         <mxCell id="lfPIILtapktHgniie1MX-23" parent="lfPIILtapktHgniie1MX-22" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="none" vertex="1">
           <mxGeometry height="26" width="430" y="26" as="geometry" />
@@ -408,7 +408,7 @@
             <mxPoint x="11" y="10" as="offset" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="lfPIILtapktHgniie1MX-52" connectable="0" parent="lfPIILtapktHgniie1MX-50" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="1" vertex="1">
+        <mxCell id="lfPIILtapktHgniie1MX-52" connectable="0" parent="lfPIILtapktHgniie1MX-50" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="0...1" vertex="1">
           <mxGeometry relative="1" x="-0.886" y="2" as="geometry">
             <mxPoint y="5" as="offset" />
           </mxGeometry>
@@ -442,11 +442,11 @@
         <mxCell id="lfPIILtapktHgniie1MX-59" parent="lfPIILtapktHgniie1MX-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;" value="" vertex="1">
           <mxGeometry height="10" width="10" x="715" y="660" as="geometry" />
         </mxCell>
-        <mxCell id="lfPIILtapktHgniie1MX-60" edge="1" parent="lfPIILtapktHgniie1MX-1" source="lfPIILtapktHgniie1MX-10" style="edgeStyle=none;curved=1;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.492;entryY=1;entryDx=0;entryDy=0;entryPerimeter=0;fontSize=12;startSize=8;endSize=8;endArrow=open;endFill=0;dashed=1;" target="lfPIILtapktHgniie1MX-25">
+        <mxCell id="lfPIILtapktHgniie1MX-60" edge="1" parent="lfPIILtapktHgniie1MX-1" source="lfPIILtapktHgniie1MX-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;fontSize=12;startSize=8;endSize=8;endArrow=open;endFill=0;dashed=1;exitX=0.27;exitY=1.006;exitDx=0;exitDy=0;exitPerimeter=0;" target="lfPIILtapktHgniie1MX-22">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="FKP1CpHZ6lZyBDtl9LUO-9" parent="lfPIILtapktHgniie1MX-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;" value="RouteScorer" vertex="1">
-          <mxGeometry height="90" width="220" x="-510" y="280" as="geometry" />
+          <mxGeometry height="90" width="220" x="-400" y="280" as="geometry" />
         </mxCell>
         <mxCell id="FKP1CpHZ6lZyBDtl9LUO-10" parent="FKP1CpHZ6lZyBDtl9LUO-9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="none" vertex="1">
           <mxGeometry height="24" width="220" y="26" as="geometry" />

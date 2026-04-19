@@ -34,7 +34,18 @@ class Game:
         chosen_cards: list["TrainCarCard"],
         chosen_colour: CardColour,
     ) -> bool:
-        raise NotImplementedError("Game route-claim flow is not implemented yet.")
+        if self.current_turn is None:
+            return False
+
+        if self.current_turn.current_player is not player:
+            return False
+
+        return self.current_turn.claim_route(
+            game=self,
+            route=route,
+            chosen_cards=chosen_cards,
+            chosen_colour=chosen_colour,
+        )
 
     def can_draw_destination_tickets(self, player: Player) -> bool:
         raise NotImplementedError("Destination ticket draw rules are not implemented yet.")

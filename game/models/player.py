@@ -8,10 +8,10 @@ from typing import TYPE_CHECKING
 from game.cards.card import Card
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.cards.train_car_card import TrainCarCard
+from game.enums import CardColour
 from game.models.scoring_marker import ScoringMarker
 
-if TYPE_CHECKING:
-    from game.enums import CardColour
+if TYPE_CHECKING:    
     from game.models.route import Route
 
 

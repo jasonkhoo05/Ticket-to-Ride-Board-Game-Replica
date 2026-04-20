@@ -7,6 +7,7 @@ from game.models.player import Player
 from game.models.route import Route
 from game.models.turn import Turn
 
+# To run this test: python -m game.tests.manual_test_claim_route
 
 def print_result(label: str, condition: bool) -> None:
     print(f"{label}: {'PASS' if condition else 'FAIL'}")

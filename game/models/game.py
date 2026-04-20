@@ -12,6 +12,10 @@ from game.models.board import Board
 from game.models.player import Player
 from game.models.route import Route
 from game.models.turn import Turn
+from game.services.route_claim_validator import RouteClaimValidator
+from game.services.route_scorer import RouteScorer
+from game.services.destination_ticket_draw_validator import DestinationTicketDrawValidator
+from game.enums import TurnActionType
 
 if TYPE_CHECKING:
     from game.cards.train_car_card import TrainCarCard
@@ -34,13 +38,43 @@ class Game:
         chosen_cards: list["TrainCarCard"],
         chosen_colour: CardColour,
     ) -> bool:
-        raise NotImplementedError("Game route-claim flow is not implemented yet.")
+        validator = RouteClaimValidator()
+        if not validator.can_claim(player, route, chosen_cards, chosen_colour, self):
+            return False
+
+        route.claim_by(player)
+        player.remove_cards(chosen_cards)
+        player.use_train_pieces(route.length)
+        player.add_claimed_route(route)
+
+        points = RouteScorer().get_points_for_length(route.length)
+        player.scoring_marker.add_points(points)
+
+        if self.current_turn is not None:
+            self.current_turn.mark_action_taken(TurnActionType.CLAIM_ROUTE)
+
+        return True
 
     def can_draw_destination_tickets(self, player: Player) -> bool:
-        raise NotImplementedError("Destination ticket draw rules are not implemented yet.")
+        validator = DestinationTicketDrawValidator()
+        return validator.can_draw(player, self)
 
     def draw_destination_tickets(self, player: Player) -> list[DestinationTicketCard]:
-        raise NotImplementedError("Destination ticket drawing is not implemented yet.")
+        if self.current_turn is None or self.current_turn.current_player != player:
+            return []
+
+        if self.current_turn.has_pending_destination_ticket_selection():
+            return list(self.current_turn.pending_destination_tickets)
+
+        if not self.can_draw_destination_tickets(player):
+            return []
+
+        drawn_cards = self.destination_ticket_deck.draw_up_to(3)
+        if not drawn_cards:
+            return []
+
+        self.current_turn.set_pending_destination_tickets(drawn_cards)
+        return list(drawn_cards)
 
     def confirm_destination_ticket_choice(
         self,
@@ -48,7 +82,25 @@ class Game:
         drawn: list[DestinationTicketCard],
         kept: list[DestinationTicketCard],
     ) -> None:
-        raise NotImplementedError("Destination ticket confirmation is not implemented yet.")
+        if self.current_turn is None or self.current_turn.current_player != player:
+            raise ValueError("Only the current player can confirm destination ticket choices.")
+
+        expected_drawn = list(self.current_turn.pending_destination_tickets)
+        validator = DestinationTicketDrawValidator()
+        if not validator.is_valid_confirmation(expected_drawn, drawn, kept):
+            raise ValueError(
+                "A destination ticket draw must keep at least one of the drawn tickets, "
+                "and only drawn tickets can be kept."
+            )
+
+        player.add_destination_tickets(list(kept))
+
+        returned_cards = list(expected_drawn)
+        for card in kept:
+            returned_cards.remove(card)
+
+        self.destination_ticket_deck.return_to_bottom(returned_cards)
+        self.current_turn.clear_pending_destination_tickets()
 
     def check_end_game_trigger(self) -> bool:
         raise NotImplementedError("End-game trigger logic is not implemented yet.")

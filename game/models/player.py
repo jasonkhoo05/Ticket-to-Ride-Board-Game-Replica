@@ -8,10 +8,10 @@ from typing import TYPE_CHECKING
 from game.cards.card import Card
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.cards.train_car_card import TrainCarCard
+from game.enums import CardColour
 from game.models.scoring_marker import ScoringMarker
 
-if TYPE_CHECKING:
-    from game.enums import CardColour
+if TYPE_CHECKING:    
     from game.models.route import Route
 
 
@@ -30,7 +30,31 @@ class Player:
         chosen_cards: list[TrainCarCard],
         chosen_colour: "CardColour",
     ) -> bool:
-        raise NotImplementedError("Route-claim card validation is not implemented yet.")
+        if len(chosen_cards) != route.length:
+            return False
+
+        # A player must choose a real colour family to claim a route.
+        # Locomotives support that chosen colour, but are not themselves the chosen colour.
+        if chosen_colour == CardColour.LOCOMOTIVE:
+            return False
+
+        if not route.accepts_colour(chosen_colour):
+            return False
+
+        # Ensure every selected card is actually in the player's hand.
+        hand_copy = list(self.hand)
+        for card in chosen_cards:
+            if card not in hand_copy:
+                return False
+        hand_copy.remove(card)
+
+        # Every selected card must either match the chosen colour
+        # or be a locomotive wildcard.
+        for card in chosen_cards:
+            if not (card.matches(chosen_colour) or card.matches(CardColour.LOCOMOTIVE)):
+                return False
+
+        return True
 
     def remove_cards(self, cards: list[TrainCarCard]) -> None:
         for card in cards:

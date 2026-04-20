@@ -116,7 +116,13 @@ class Game:
         raise NotImplementedError("Final-round completion logic is not implemented yet.")
 
     def calculate_final_scores(self) -> None:
-        raise NotImplementedError("Final score calculation is not implemented yet.")
+        from game.services.score_calculator import ScoreCalculator
+
+        score_calculator = ScoreCalculator()
+
+        for player in self.players:
+            ticket_score = score_calculator.calculate_destination_ticket_score(player, self.board)
+            player.scoring_marker.add_points(ticket_score)
 
     def determine_winner(self) -> Player:
         raise NotImplementedError("Winner determination is not implemented yet.")

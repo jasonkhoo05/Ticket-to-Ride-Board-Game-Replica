@@ -11,16 +11,26 @@ if TYPE_CHECKING:
 
 class ScoreCalculator:
     def calculate_destination_ticket_score(self, player: "Player", board: "Board") -> int:
-        raise NotImplementedError("Destination ticket scoring is not implemented yet.")
+        total = 0
+
+        for ticket in player.destination_tickets:
+            if board.are_cities_connected(player, ticket.from_city, ticket.to_city):
+                total += ticket.points
+            else:
+                total -= ticket.points
+
+        return total
 
     def calculate_longest_path_bonus(self, players: list["Player"], board: "Board") -> list["Player"]:
         raise NotImplementedError("Longest path bonus calculation is not implemented yet.")
 
     def calculate_final_score(self, player: "Player", board: "Board") -> int:
-        raise NotImplementedError("Final score calculation is not implemented yet.")
+        route_score = player.scoring_marker.score
+        destination_ticket_score = self.calculate_destination_ticket_score(player, board)
+        return route_score + destination_ticket_score
 
     def determine_winner(self, players: list["Player"]) -> "Player":
-        raise NotImplementedError("Winner calculation is not implemented yet.")
+        return max(players, key=lambda player: player.scoring_marker.score)
 
     def apply_tie_break_rules(self, tied_players: list["Player"]) -> "Player":
         raise NotImplementedError("Tie-break rules are not implemented yet.")

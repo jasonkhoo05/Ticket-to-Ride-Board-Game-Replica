@@ -55,4 +55,14 @@ class RouteClaimValidator:
         return turn.can_claim_route()
 
     def validate_double_route_rule(self, route: "Route", player: "Player", game: "Game") -> bool:
-        raise NotImplementedError("Double-route validation is not implemented yet.")
+        parallel_route = route.parallel_route
+        if parallel_route is None:
+            return True
+
+        # In 2- or 3-player games, once one side of a double-route is taken,
+        # the other side is closed.
+        if len(game.players) <= 3 and not parallel_route.is_available():
+            return False
+
+        # In larger games, a player still cannot claim both parallel routes.
+        return parallel_route.claimed_by is not player

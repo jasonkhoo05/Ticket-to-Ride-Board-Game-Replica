@@ -12,6 +12,9 @@ from game.models.board import Board
 from game.models.player import Player
 from game.models.route import Route
 from game.models.turn import Turn
+from game.services.route_claim_validator import RouteClaimValidator
+from game.services.route_scorer import RouteScorer
+from game.enums import TurnActionType
 
 if TYPE_CHECKING:
     from game.cards.train_car_card import TrainCarCard
@@ -34,7 +37,22 @@ class Game:
         chosen_cards: list["TrainCarCard"],
         chosen_colour: CardColour,
     ) -> bool:
-        raise NotImplementedError("Game route-claim flow is not implemented yet.")
+        validator = RouteClaimValidator()
+        if not validator.can_claim(player, route, chosen_cards, chosen_colour, self):
+            return False
+
+        route.claim_by(player)
+        player.remove_cards(chosen_cards)
+        player.use_train_pieces(route.length)
+        player.add_claimed_route(route)
+
+        points = RouteScorer().get_points_for_length(route.length)
+        player.scoring_marker.add_points(points)
+
+        if self.current_turn is not None:
+            self.current_turn.mark_action_taken(TurnActionType.CLAIM_ROUTE)
+
+        return True
 
     def can_draw_destination_tickets(self, player: Player) -> bool:
         raise NotImplementedError("Destination ticket draw rules are not implemented yet.")

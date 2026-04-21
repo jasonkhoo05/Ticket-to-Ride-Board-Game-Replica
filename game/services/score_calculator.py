@@ -30,7 +30,18 @@ class ScoreCalculator:
         return route_score + destination_ticket_score
 
     def determine_winner(self, players: list["Player"]) -> "Player":
-        return max(players, key=lambda player: player.scoring_marker.score)
+        highest_score = max(player.scoring_marker.score for player in players)
+        tied_players = [
+            player for player in players
+            if player.scoring_marker.score == highest_score
+        ]
+
+        if len(tied_players) == 1:
+            return tied_players[0]
+
+        return self.apply_tie_break_rules(tied_players)
 
     def apply_tie_break_rules(self, tied_players: list["Player"]) -> "Player":
-        raise NotImplementedError("Tie-break rules are not implemented yet.")
+        return tied_players[0]
+        #TODO: compare completed destination tickets
+        #TODO: compare longest path bonus

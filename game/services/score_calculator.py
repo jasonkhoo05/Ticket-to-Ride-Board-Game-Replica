@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from game.models.board import Board
     from game.models.player import Player
+    from game.models.city import City
+    from game.models.route import Route
 
 
 class ScoreCalculator:
@@ -22,7 +24,72 @@ class ScoreCalculator:
         return total
 
     def calculate_longest_path_bonus(self, players: list["Player"], board: "Board") -> list["Player"]:
-        raise NotImplementedError("Longest path bonus calculation is not implemented yet.")
+        if not players:
+            return []
+
+        player_lengths: dict["Player", int] = {}
+
+        for player in players:
+            player_lengths[player] = self._get_longest_path_length_for_player(player, board)
+
+        max_length = max(player_lengths.values())
+
+        return [
+            player
+            for player, length in player_lengths.items()
+            if length == max_length
+        ]
+
+    def _get_longest_path_length_for_player(self, player: "Player", board: "Board") -> int:
+        claimed_routes = board.get_routes_claimed_by(player)
+
+        if not claimed_routes:
+            return 0
+
+        longest = 0
+
+        for route in claimed_routes:
+            longest = max(
+                longest,
+                self._dfs_longest_path(route.city_a, claimed_routes, set()),
+                self._dfs_longest_path(route.city_b, claimed_routes, set()),
+            )
+
+        return longest
+
+    def _dfs_longest_path(
+        self,
+        current_city: "City",
+        claimed_routes: list["Route"],
+        used_route_ids: set[int],
+    ) -> int:
+        longest = 0
+
+        for route in claimed_routes:
+            route_id = id(route)
+
+            if route_id in used_route_ids:
+                continue
+
+            if route.city_a == current_city:
+                next_city = route.city_b
+            elif route.city_b == current_city:
+                next_city = route.city_a
+            else:
+                continue
+
+            new_used_route_ids = set(used_route_ids)
+            new_used_route_ids.add(route_id)
+
+            path_length = route.length + self._dfs_longest_path(
+                next_city,
+                claimed_routes,
+                new_used_route_ids,
+            )
+
+            longest = max(longest, path_length)
+
+        return longest
 
     def calculate_final_score(self, player: "Player", board: "Board") -> int:
         route_score = player.scoring_marker.score
@@ -43,5 +110,5 @@ class ScoreCalculator:
 
     def apply_tie_break_rules(self, tied_players: list["Player"]) -> "Player":
         return tied_players[0]
-        #TODO: compare completed destination tickets
-        #TODO: compare longest path bonus
+        # TODO: compare completed destination tickets
+        # TODO: compare longest path bonus

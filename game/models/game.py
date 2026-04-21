@@ -132,4 +132,7 @@ class Game:
             player.scoring_marker.add_points(ticket_score)
 
     def determine_winner(self) -> Player:
-        raise NotImplementedError("Winner determination is not implemented yet.")
+        from game.services.score_calculator import ScoreCalculator
+
+        score_calculator = ScoreCalculator()
+        return score_calculator.determine_winner(self.players)

@@ -148,6 +148,119 @@ def test_longest_path_bonus():
     print("Longest path winner test:", winners == [player1])
 
 
+def test_longest_path_bonus_applied():
+    city_a = City("A")
+    city_b = City("B")
+    city_c = City("C")
+    city_d = City("D")
+    city_e = City("E")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    route_ab = Route(
+        length=2,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+    route_bc = Route(
+        length=3,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_b,
+        city_b=city_c,
+        claimed_by=player1,
+    )
+    route_de = Route(
+        length=1,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_d,
+        city_b=city_e,
+        claimed_by=player2,
+    )
+
+    board = Board(
+        cities=[city_a, city_b, city_c, city_d, city_e],
+        routes=[route_ab, route_bc, route_de],
+    )
+
+    ticket = DestinationTicketCard(from_city=city_a, to_city=city_c, points=5)
+    player1.destination_tickets.append(ticket)
+
+    game = Game(
+        players=[player1, player2],
+        board=board,
+        current_player_index=0,
+    )
+
+    game.calculate_final_scores()
+    print("Longest path bonus applied test:", player1.scoring_marker.score == 15)
+
+
+def test_tied_longest_path_bonus():
+    city_a = City("A")
+    city_b = City("B")
+    city_c = City("C")
+    city_d = City("D")
+    city_e = City("E")
+    city_f = City("F")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    route_ab = Route(
+        length=2,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+    route_bc = Route(
+        length=3,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_b,
+        city_b=city_c,
+        claimed_by=player1,
+    )
+
+    route_de = Route(
+        length=2,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_d,
+        city_b=city_e,
+        claimed_by=player2,
+    )
+    route_ef = Route(
+        length=3,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_e,
+        city_b=city_f,
+        claimed_by=player2,
+    )
+
+    board = Board(
+        cities=[city_a, city_b, city_c, city_d, city_e, city_f],
+        routes=[route_ab, route_bc, route_de, route_ef],
+    )
+
+    game = Game(
+        players=[player1, player2],
+        board=board,
+        current_player_index=0,
+    )
+
+    score_calculator = ScoreCalculator()
+    bonus_winners = score_calculator.calculate_longest_path_bonus([player1, player2], board)
+
+    both_in_bonus = (player1 in bonus_winners) and (player2 in bonus_winners)
+    print("Tied longest path winners test:", both_in_bonus)
+
+    game.calculate_final_scores()
+    print("Player 1 tied bonus applied test:", player1.scoring_marker.score == 10)
+    print("Player 2 tied bonus applied test:", player2.scoring_marker.score == 10)
+
+
 def main():
     print("\n=== test_connected_ticket ===")
     test_connected_ticket()
@@ -163,6 +276,12 @@ def main():
 
     print("\n=== test_longest_path_bonus ===")
     test_longest_path_bonus()
+
+    print("\n=== test_longest_path_bonus_applied ===")
+    test_longest_path_bonus_applied()
+
+    print("\n=== test_tied_longest_path_bonus ===")
+    test_tied_longest_path_bonus()
     
 
 

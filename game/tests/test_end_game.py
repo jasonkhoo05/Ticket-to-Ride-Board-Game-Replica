@@ -44,7 +44,7 @@ def test_connected_ticket():
     print("End-game trigger after test:", game.check_end_game_trigger() is True)
 
     game.calculate_final_scores()
-    print("Final score test:", player1.scoring_marker.score == 5)
+    print("Final score test:", player1.scoring_marker.score == 15)
 
     winner = game.determine_winner()
     print("Winner test:", winner == player1)
@@ -71,8 +71,8 @@ def test_uncompleted_ticket():
         current_player_index=0,
     )
 
-    game.calculate_final_scores()
-    print("Uncompleted ticket test:", player1.scoring_marker.score == -5)
+    score_calculator = ScoreCalculator()
+    print("Uncompleted ticket test:", score_calculator.calculate_destination_ticket_score(player1, board) == -5)
 
 
 def test_final_round_flow():

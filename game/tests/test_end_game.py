@@ -5,6 +5,7 @@ from game.models.player import Player
 from game.models.route import Route
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.enums import CardColourOrGray
+from game.services.score_calculator import ScoreCalculator
 
 #Use py -m game.tests.test_end_game to test
 def test_connected_ticket():
@@ -103,6 +104,50 @@ def test_tied_winner():
     print("Tie winner fallback test:", winner == player1)
 
 
+def test_longest_path_bonus():
+    city_a = City("A")
+    city_b = City("B")
+    city_c = City("C")
+    city_d = City("D")
+    city_e = City("E")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    route_ab = Route(
+        length=2,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+    route_bc = Route(
+        length=3,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_b,
+        city_b=city_c,
+        claimed_by=player1,
+    )
+
+    route_de = Route(
+        length=1,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_d,
+        city_b=city_e,
+        claimed_by=player2,
+    )
+
+    board = Board(
+        cities=[city_a, city_b, city_c, city_d, city_e],
+        routes=[route_ab, route_bc, route_de],
+    )
+
+    score_calculator = ScoreCalculator()
+    winners = score_calculator.calculate_longest_path_bonus([player1, player2], board)
+
+    print("Longest path winner test:", winners == [player1])
+
+
 def main():
     print("\n=== test_connected_ticket ===")
     test_connected_ticket()
@@ -115,6 +160,9 @@ def main():
 
     print("\n=== test_tied_winner ===")
     test_tied_winner()
+
+    print("\n=== test_longest_path_bonus ===")
+    test_longest_path_bonus()
     
 
 

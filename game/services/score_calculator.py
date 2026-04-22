@@ -27,16 +27,17 @@ class ScoreCalculator:
         if not players:
             return []
 
-        player_lengths: dict["Player", int] = {}
+        player_lengths: list[tuple["Player", int]] = []
 
         for player in players:
-            player_lengths[player] = self._get_longest_path_length_for_player(player, board)
+            length = self._get_longest_path_length_for_player(player, board)
+            player_lengths.append((player, length))
 
-        max_length = max(player_lengths.values())
+        max_length = max(length for _, length in player_lengths)
 
         return [
             player
-            for player, length in player_lengths.items()
+            for player, length in player_lengths
             if length == max_length
         ]
 

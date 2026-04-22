@@ -1,0 +1,289 @@
+from game.models.board import Board
+from game.models.city import City
+from game.models.game import Game
+from game.models.player import Player
+from game.models.route import Route
+from game.cards.destination_ticket_card import DestinationTicketCard
+from game.enums import CardColourOrGray
+from game.services.score_calculator import ScoreCalculator
+
+#Use py -m game.tests.test_end_game to test
+def test_connected_ticket():
+    city_a = City("A")
+    city_b = City("B")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    route_ab = Route(
+        length=1,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+
+    board = Board(
+        cities=[city_a, city_b],
+        routes=[route_ab],
+    )
+
+    ticket = DestinationTicketCard(from_city=city_a, to_city=city_b, points=5)
+    player1.destination_tickets.append(ticket)
+
+    game = Game(
+        players=[player1, player2],
+        board=board,
+        current_player_index=0,
+    )
+
+    print("Connected test:", board.are_cities_connected(player1, city_a, city_b) is True)
+    print("End-game trigger before test:", game.check_end_game_trigger() is False)
+
+    player1.remaining_train_pieces = 2
+    print("End-game trigger after test:", game.check_end_game_trigger() is True)
+
+    game.calculate_final_scores()
+    print("Final score test:", player1.scoring_marker.score == 15)
+
+    winner = game.determine_winner()
+    print("Winner test:", winner == player1)
+
+
+def test_uncompleted_ticket():
+    city_a = City("A")
+    city_b = City("B")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    board = Board(
+        cities=[city_a, city_b],
+        routes=[],
+    )
+
+    ticket = DestinationTicketCard(from_city=city_a, to_city=city_b, points=5)
+    player1.destination_tickets.append(ticket)
+
+    game = Game(
+        players=[player1, player2],
+        board=board,
+        current_player_index=0,
+    )
+
+    score_calculator = ScoreCalculator()
+    print("Uncompleted ticket test:", score_calculator.calculate_destination_ticket_score(player1, board) == -5)
+
+
+def test_final_round_flow():
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    game = Game(players=[player1, player2], current_player_index=0)
+
+    game.start_final_round(player1)
+
+    print("Phase test:", game.phase.name == "FINAL_ROUND")
+    print("Turns remaining after start test:", game.final_round_turns_remaining == 2)
+
+    game.advance_turn()
+    print("Turns remaining after 1 advance test:", game.final_round_turns_remaining == 1)
+
+    game.advance_turn()
+    print("Turns remaining after 2 advances test:", game.final_round_turns_remaining == 0)
+    print("Final round complete test:", game.is_final_round_complete() is True)
+
+
+def test_tied_winner():
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    game = Game(players=[player1, player2])
+
+    winner = game.determine_winner()
+    print("Tie winner fallback test:", winner == player1)
+
+
+def test_longest_path_bonus():
+    city_a = City("A")
+    city_b = City("B")
+    city_c = City("C")
+    city_d = City("D")
+    city_e = City("E")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    route_ab = Route(
+        length=2,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+    route_bc = Route(
+        length=3,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_b,
+        city_b=city_c,
+        claimed_by=player1,
+    )
+
+    route_de = Route(
+        length=1,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_d,
+        city_b=city_e,
+        claimed_by=player2,
+    )
+
+    board = Board(
+        cities=[city_a, city_b, city_c, city_d, city_e],
+        routes=[route_ab, route_bc, route_de],
+    )
+
+    score_calculator = ScoreCalculator()
+    winners = score_calculator.calculate_longest_path_bonus([player1, player2], board)
+
+    print("Longest path winner test:", winners == [player1])
+
+
+def test_longest_path_bonus_applied():
+    city_a = City("A")
+    city_b = City("B")
+    city_c = City("C")
+    city_d = City("D")
+    city_e = City("E")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    route_ab = Route(
+        length=2,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+    route_bc = Route(
+        length=3,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_b,
+        city_b=city_c,
+        claimed_by=player1,
+    )
+    route_de = Route(
+        length=1,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_d,
+        city_b=city_e,
+        claimed_by=player2,
+    )
+
+    board = Board(
+        cities=[city_a, city_b, city_c, city_d, city_e],
+        routes=[route_ab, route_bc, route_de],
+    )
+
+    ticket = DestinationTicketCard(from_city=city_a, to_city=city_c, points=5)
+    player1.destination_tickets.append(ticket)
+
+    game = Game(
+        players=[player1, player2],
+        board=board,
+        current_player_index=0,
+    )
+
+    game.calculate_final_scores()
+    print("Longest path bonus applied test:", player1.scoring_marker.score == 15)
+
+
+def test_tied_longest_path_bonus():
+    city_a = City("A")
+    city_b = City("B")
+    city_c = City("C")
+    city_d = City("D")
+    city_e = City("E")
+    city_f = City("F")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    route_ab = Route(
+        length=2,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+    route_bc = Route(
+        length=3,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_b,
+        city_b=city_c,
+        claimed_by=player1,
+    )
+
+    route_de = Route(
+        length=2,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_d,
+        city_b=city_e,
+        claimed_by=player2,
+    )
+    route_ef = Route(
+        length=3,
+        colour_requirement=CardColourOrGray.GRAY,
+        city_a=city_e,
+        city_b=city_f,
+        claimed_by=player2,
+    )
+
+    board = Board(
+        cities=[city_a, city_b, city_c, city_d, city_e, city_f],
+        routes=[route_ab, route_bc, route_de, route_ef],
+    )
+
+    game = Game(
+        players=[player1, player2],
+        board=board,
+        current_player_index=0,
+    )
+
+    score_calculator = ScoreCalculator()
+    bonus_winners = score_calculator.calculate_longest_path_bonus([player1, player2], board)
+
+    both_in_bonus = (player1 in bonus_winners) and (player2 in bonus_winners)
+    print("Tied longest path winners test:", both_in_bonus)
+
+    game.calculate_final_scores()
+    print("Player 1 tied bonus applied test:", player1.scoring_marker.score == 10)
+    print("Player 2 tied bonus applied test:", player2.scoring_marker.score == 10)
+
+
+def main():
+    print("\n=== test_connected_ticket ===")
+    test_connected_ticket()
+
+    print("\n=== test_uncompleted_ticket ===")
+    test_uncompleted_ticket()
+
+    print("\n=== test_final_round_flow ===")
+    test_final_round_flow()
+
+    print("\n=== test_tied_winner ===")
+    test_tied_winner()
+
+    print("\n=== test_longest_path_bonus ===")
+    test_longest_path_bonus()
+
+    print("\n=== test_longest_path_bonus_applied ===")
+    test_longest_path_bonus_applied()
+
+    print("\n=== test_tied_longest_path_bonus ===")
+    test_tied_longest_path_bonus()
+    
+
+
+if __name__ == "__main__":
+    main()

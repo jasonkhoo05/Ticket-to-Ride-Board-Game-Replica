@@ -30,6 +30,7 @@ class Game:
     current_player_index: int = 0
     phase: GamePhase = GamePhase.SETUP
     final_round_triggered_by: Player | None = None
+    final_round_turns_remaining: int = 0
 
     def claim_route(
         self,
@@ -103,20 +104,39 @@ class Game:
         self.current_turn.clear_pending_destination_tickets()
 
     def check_end_game_trigger(self) -> bool:
-        raise NotImplementedError("End-game trigger logic is not implemented yet.")
+        current_player = self.players[self.current_player_index]
+        return current_player.get_remaining_train_pieces() <= 2
 
     def start_final_round(self, trigger_player: Player) -> None:
         self.final_round_triggered_by = trigger_player
         self.phase = GamePhase.FINAL_ROUND
+        self.final_round_turns_remaining = len(self.players)
 
     def advance_turn(self) -> None:
-        raise NotImplementedError("Turn advancement logic is not implemented yet.")
+        if self.phase == GamePhase.FINAL_ROUND and self.final_round_turns_remaining > 0:
+            self.final_round_turns_remaining -= 1
+
+        self.current_player_index = (self.current_player_index + 1) % len(self.players)
+        self.current_turn = Turn(current_player=self.players[self.current_player_index])
 
     def is_final_round_complete(self) -> bool:
-        raise NotImplementedError("Final-round completion logic is not implemented yet.")
+        return self.phase == GamePhase.FINAL_ROUND and self.final_round_turns_remaining <= 0
 
     def calculate_final_scores(self) -> None:
-        raise NotImplementedError("Final score calculation is not implemented yet.")
+        from game.services.score_calculator import ScoreCalculator
+
+        score_calculator = ScoreCalculator()
+        bonus_winners = score_calculator.calculate_longest_path_bonus(self.players, self.board)
+
+        for player in self.players:
+            ticket_score = score_calculator.calculate_destination_ticket_score(player, self.board)
+            player.scoring_marker.add_points(ticket_score)
+
+        for player in bonus_winners:
+            player.scoring_marker.add_points(10)
 
     def determine_winner(self) -> Player:
-        raise NotImplementedError("Winner determination is not implemented yet.")
+        from game.services.score_calculator import ScoreCalculator
+
+        score_calculator = ScoreCalculator()
+        return score_calculator.determine_winner(self.players)

@@ -7,7 +7,7 @@ from game.cards.train_car_card import TrainCarCard
 from game.enums import CardColour
 
 
-#Use py -m game.tests.manual_test_train_car_deck to test
+#Use py -m game.tests.manual_test_draw_train_car_card to test
 
 def test_initial_deck_size():
     deck = TrainCarDeck()

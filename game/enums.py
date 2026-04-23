@@ -25,7 +25,7 @@ class CardColour(Enum):
     BLACK = auto()
     WHITE = auto()
     ORANGE = auto()
-    PINK = auto()
+    PURPLE = auto()
     LOCOMOTIVE = auto()
 
 
@@ -37,5 +37,5 @@ class CardColourOrGray(Enum):
     BLACK = auto()
     WHITE = auto()
     ORANGE = auto()
-    PINK = auto()
+    PURPLE = auto()
     GRAY = auto()

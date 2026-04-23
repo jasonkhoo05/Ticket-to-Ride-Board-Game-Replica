@@ -95,7 +95,7 @@ def test_face_up_draw():
     print("Draw count after face-up draw test:", game.current_turn.drawn_train_cards_count == 1)
 
 
-def test_face_up_locomotive_limits_second_draw():
+def test_turn_advances_after_face_up_locomotive():
     player1 = Player(name="Player 1")
     player2 = Player(name="Player 2")
     game = Game(players=[player1, player2], current_player_index=0)
@@ -106,11 +106,9 @@ def test_face_up_locomotive_limits_second_draw():
         game.train_car_deck.face_up_cards.append(game.train_car_deck.draw_blind())
 
     first_card = game.draw_train_car_card(player1, face_up_index=0)
-    second_card = game.draw_train_car_card(player1)
 
     print("First card is locomotive test:", isinstance(first_card, LocomotiveCard))
-    print("Face-up locomotive flag test:", game.current_turn.face_up_locomotive_drawn is True)
-    print("Second draw blocked after face-up locomotive test:", second_card is None)
+    print("Turn advances after face-up locomotive test:", game.current_turn.current_player == player2)
 
 
 def test_blind_locomotive_allows_second_draw():
@@ -120,16 +118,14 @@ def test_blind_locomotive_allows_second_draw():
     game = Game(players=[player1, player2], current_player_index=0)
     game.current_turn = Turn(current_player=player1)
 
-    # Force the top of the draw pile to be a locomotive.
     game.train_car_deck.draw_pile.append(LocomotiveCard())
 
     first_card = game.draw_train_car_card(player1)
     second_card = game.draw_train_car_card(player1)
 
     print("Blind locomotive first card test:", isinstance(first_card, LocomotiveCard))
-    print("Blind locomotive does not set face-up flag test:", game.current_turn.face_up_locomotive_drawn is False)
     print("Second draw allowed after blind locomotive test:", second_card is not None)
-    print("Draw count becomes 2 test:", game.current_turn.drawn_train_cards_count == 2)
+    print("Turn advances after two draws test:", game.current_turn.current_player == player2)
 
 
 def test_replacement_locomotive_cannot_be_taken_as_second_draw():
@@ -185,8 +181,8 @@ def main():
     print("\n=== test_face_up_draw ===")
     test_face_up_draw()
 
-    print("\n=== test_face_up_locomotive_limits_second_draw ===")
-    test_face_up_locomotive_limits_second_draw()
+    print("\n=== test_turn_advances_after_face_up_locomotive ===")
+    test_turn_advances_after_face_up_locomotive()
 
     print("\n=== test_blind_locomotive_allows_second_draw ===")
     test_blind_locomotive_allows_second_draw()

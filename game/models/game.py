@@ -169,19 +169,25 @@ class Game:
 
         player.draw_card_action(card)
 
-        self.current_turn.action_taken = TurnActionType.DRAW_TRAIN_CARD
+        self.current_turn.mark_action_taken(TurnActionType.DRAW_TRAIN_CARD)
         self.current_turn.drawn_train_cards_count += 1
 
         if drew_face_up_locomotive:
             self.current_turn.face_up_locomotive_drawn = True
         else:
-            # If the first draw was a normal face-up card and the replacement is a locomotive,
-            # block that locomotive from being taken as the second draw.
             if (
                 face_up_index is not None
                 and self.current_turn.drawn_train_cards_count == 1
                 and isinstance(self.train_car_deck.face_up_cards[face_up_index], LocomotiveCard)
             ):
                 self.current_turn.replacement_face_up_locomotive_blocked = True
+
+        should_end_turn = (
+            self.current_turn.drawn_train_cards_count == 2
+            or self.current_turn.face_up_locomotive_drawn
+        )
+
+        if should_end_turn:
+            self.advance_turn()
 
         return card

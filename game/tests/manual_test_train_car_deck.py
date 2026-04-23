@@ -3,6 +3,8 @@ from game.models.game import Game
 from game.models.player import Player
 from game.models.turn import Turn
 from game.cards.locomotive_card import LocomotiveCard
+from game.cards.train_car_card import TrainCarCard
+from game.enums import CardColour
 
 
 #Use py -m game.tests.manual_test_train_car_deck to test
@@ -111,6 +113,56 @@ def test_face_up_locomotive_limits_second_draw():
     print("Second draw blocked after face-up locomotive test:", second_card is None)
 
 
+def test_blind_locomotive_allows_second_draw():
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    game = Game(players=[player1, player2], current_player_index=0)
+    game.current_turn = Turn(current_player=player1)
+
+    # Force the top of the draw pile to be a locomotive.
+    game.train_car_deck.draw_pile.append(LocomotiveCard())
+
+    first_card = game.draw_train_car_card(player1)
+    second_card = game.draw_train_car_card(player1)
+
+    print("Blind locomotive first card test:", isinstance(first_card, LocomotiveCard))
+    print("Blind locomotive does not set face-up flag test:", game.current_turn.face_up_locomotive_drawn is False)
+    print("Second draw allowed after blind locomotive test:", second_card is not None)
+    print("Draw count becomes 2 test:", game.current_turn.drawn_train_cards_count == 2)
+
+
+def test_replacement_locomotive_cannot_be_taken_as_second_draw():
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    game = Game(players=[player1, player2], current_player_index=0)
+    game.current_turn = Turn(current_player=player1)
+
+    # Prepare face-up cards manually so the first card is a normal train card.
+    game.train_car_deck.face_up_cards = [
+        TrainCarCard(colour=CardColour.RED),
+        TrainCarCard(colour=CardColour.BLUE),
+        TrainCarCard(colour=CardColour.GREEN),
+        TrainCarCard(colour=CardColour.YELLOW),
+        TrainCarCard(colour=CardColour.BLACK),
+    ]
+
+    # Force the replacement card for the first face-up draw to be a locomotive.
+    game.train_car_deck.draw_pile.append(LocomotiveCard())
+
+    first_card = game.draw_train_car_card(player1, face_up_index=0)
+
+    # After drawing the first normal face-up card, the replacement at index 0 should be a locomotive.
+    replacement_is_locomotive = isinstance(game.train_car_deck.face_up_cards[0], LocomotiveCard)
+
+    second_card = game.draw_train_car_card(player1, face_up_index=0)
+
+    print("First face-up normal card test:", isinstance(first_card, TrainCarCard) and not isinstance(first_card, LocomotiveCard))
+    print("Replacement becomes locomotive test:", replacement_is_locomotive)
+    print("Second draw blocked for replacement locomotive test:", second_card is None)
+
+
 def main():
     print("\n=== test_initial_deck_size ===")
     test_initial_deck_size()
@@ -135,6 +187,12 @@ def main():
 
     print("\n=== test_face_up_locomotive_limits_second_draw ===")
     test_face_up_locomotive_limits_second_draw()
+
+    print("\n=== test_blind_locomotive_allows_second_draw ===")
+    test_blind_locomotive_allows_second_draw()
+
+    print("\n=== test_replacement_locomotive_cannot_be_taken_as_second_draw ===")
+    test_replacement_locomotive_cannot_be_taken_as_second_draw()
 
 
 

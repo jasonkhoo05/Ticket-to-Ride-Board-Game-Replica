@@ -155,6 +155,15 @@ class Game:
             card = self.train_car_deck.draw_blind()
             drew_face_up_locomotive = False
         else:
+            # If the player already drew one card this turn, and the replacement face-up card
+            # is a locomotive, it cannot be taken as the second draw.
+            if (
+                self.current_turn.drawn_train_cards_count == 1
+                and self.current_turn.replacement_face_up_locomotive_blocked
+                and isinstance(self.train_car_deck.face_up_cards[face_up_index], LocomotiveCard)
+            ):
+                return None
+
             card = self.train_car_deck.draw_face_up(face_up_index)
             drew_face_up_locomotive = isinstance(card, LocomotiveCard)
 
@@ -165,5 +174,14 @@ class Game:
 
         if drew_face_up_locomotive:
             self.current_turn.face_up_locomotive_drawn = True
+        else:
+            # If the first draw was a normal face-up card and the replacement is a locomotive,
+            # block that locomotive from being taken as the second draw.
+            if (
+                face_up_index is not None
+                and self.current_turn.drawn_train_cards_count == 1
+                and isinstance(self.train_car_deck.face_up_cards[face_up_index], LocomotiveCard)
+            ):
+                self.current_turn.replacement_face_up_locomotive_blocked = True
 
         return card

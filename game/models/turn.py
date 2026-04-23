@@ -19,6 +19,7 @@ class Turn:
     pending_destination_tickets: list["DestinationTicketCard"] = field(default_factory=list)
     drawn_train_cards_count: int = 0
     face_up_locomotive_drawn: bool = False
+    replacement_face_up_locomotive_blocked: bool = False
 
     def can_claim_route(self) -> bool:
         return self.action_taken == TurnActionType.NONE

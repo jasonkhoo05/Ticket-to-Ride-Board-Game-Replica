@@ -16,6 +16,8 @@ from game.services.route_claim_validator import RouteClaimValidator
 from game.services.route_scorer import RouteScorer
 from game.services.destination_ticket_draw_validator import DestinationTicketDrawValidator
 from game.enums import TurnActionType
+from game.cards.train_car_deck import TrainCarDeck
+from game.cards.locomotive_card import LocomotiveCard
 
 if TYPE_CHECKING:
     from game.cards.train_car_card import TrainCarCard
@@ -31,6 +33,7 @@ class Game:
     phase: GamePhase = GamePhase.SETUP
     final_round_triggered_by: Player | None = None
     final_round_turns_remaining: int = 0
+    train_car_deck: TrainCarDeck = field(default_factory=TrainCarDeck)
 
     def claim_route(
         self,
@@ -140,3 +143,27 @@ class Game:
 
         score_calculator = ScoreCalculator()
         return score_calculator.determine_winner(self.players)
+    
+    def draw_train_car_card(self, player: Player, face_up_index: int | None = None) -> TrainCarCard | None:
+        if self.current_turn is None or self.current_turn.current_player != player:
+            return None
+
+        if not self.current_turn.can_draw_train_car_cards():
+            return None
+
+        if face_up_index is None:
+            card = self.train_car_deck.draw_blind()
+            drew_face_up_locomotive = False
+        else:
+            card = self.train_car_deck.draw_face_up(face_up_index)
+            drew_face_up_locomotive = isinstance(card, LocomotiveCard)
+
+        player.draw_card_action(card)
+
+        self.current_turn.action_taken = TurnActionType.DRAW_TRAIN_CARD
+        self.current_turn.drawn_train_cards_count += 1
+
+        if drew_face_up_locomotive:
+            self.current_turn.face_up_locomotive_drawn = True
+
+        return card

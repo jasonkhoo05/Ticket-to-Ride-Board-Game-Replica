@@ -17,6 +17,9 @@ class Turn:
     current_player: "Player"
     action_taken: TurnActionType = TurnActionType.NONE
     pending_destination_tickets: list["DestinationTicketCard"] = field(default_factory=list)
+    drawn_train_cards_count: int = 0
+    face_up_locomotive_drawn: bool = False
+    replacement_face_up_locomotive_blocked: bool = False
 
     def can_claim_route(self) -> bool:
         return self.action_taken == TurnActionType.NONE
@@ -42,3 +45,11 @@ class Turn:
 
     def mark_action_taken(self, action: TurnActionType) -> None:
         self.action_taken = action
+
+    def can_draw_train_car_cards(self) -> bool:
+        return (
+            self.action_taken in (TurnActionType.NONE, TurnActionType.DRAW_TRAIN_CARD)
+            and self.drawn_train_cards_count < 2
+            and not self.face_up_locomotive_drawn
+            and not self.pending_destination_tickets
+        )

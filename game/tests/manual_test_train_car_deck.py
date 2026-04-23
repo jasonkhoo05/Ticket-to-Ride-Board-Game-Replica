@@ -1,5 +1,8 @@
 from game.cards.train_car_deck import TrainCarDeck
-
+from game.models.game import Game
+from game.models.player import Player
+from game.models.turn import Turn
+from game.cards.locomotive_card import LocomotiveCard
 
 
 #Use py -m game.tests.manual_test_train_car_deck to test
@@ -55,6 +58,59 @@ def test_draw_face_up():
     print("Face-up size unchanged test:", before_face_up == after_face_up)
 
 
+def test_blind_draw():
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+    game = Game(players=[player1, player2], current_player_index=0)
+    game.current_turn = Turn(current_player=player1)
+
+    before_hand = len(player1.hand)
+    before_draw_pile = game.train_car_deck.remaining_count()
+
+    card = game.draw_train_car_card(player1)
+
+    print("Blind draw returns card test:", card is not None)
+    print("Blind draw adds to hand test:", len(player1.hand) == before_hand + 1)
+    print("Blind draw reduces deck test:", game.train_car_deck.remaining_count() == before_draw_pile - 1)
+    print("Draw count after blind draw test:", game.current_turn.drawn_train_cards_count == 1)
+
+
+def test_face_up_draw():
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+    game = Game(players=[player1, player2], current_player_index=0)
+    game.current_turn = Turn(current_player=player1)
+    game.train_car_deck.reveal_initial_face_up()
+
+    before_hand = len(player1.hand)
+    before_face_up = len(game.train_car_deck.face_up_cards)
+
+    card = game.draw_train_car_card(player1, face_up_index=0)
+
+    print("Face-up draw returns card test:", card is not None)
+    print("Face-up draw adds to hand test:", len(player1.hand) == before_hand + 1)
+    print("Face-up count stays same test:", len(game.train_car_deck.face_up_cards) == before_face_up)
+    print("Draw count after face-up draw test:", game.current_turn.drawn_train_cards_count == 1)
+
+
+def test_face_up_locomotive_limits_second_draw():
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+    game = Game(players=[player1, player2], current_player_index=0)
+    game.current_turn = Turn(current_player=player1)
+
+    game.train_car_deck.face_up_cards = [LocomotiveCard()]
+    while len(game.train_car_deck.face_up_cards) < 5:
+        game.train_car_deck.face_up_cards.append(game.train_car_deck.draw_blind())
+
+    first_card = game.draw_train_car_card(player1, face_up_index=0)
+    second_card = game.draw_train_car_card(player1)
+
+    print("First card is locomotive test:", isinstance(first_card, LocomotiveCard))
+    print("Face-up locomotive flag test:", game.current_turn.face_up_locomotive_drawn is True)
+    print("Second draw blocked after face-up locomotive test:", second_card is None)
+
+
 def main():
     print("\n=== test_initial_deck_size ===")
     test_initial_deck_size()
@@ -70,6 +126,16 @@ def main():
 
     print("\n=== test_draw_face_up ===")
     test_draw_face_up()
+
+    print("\n=== test_blind_draw ===")
+    test_blind_draw()
+
+    print("\n=== test_face_up_draw ===")
+    test_face_up_draw()
+
+    print("\n=== test_face_up_locomotive_limits_second_draw ===")
+    test_face_up_locomotive_limits_second_draw()
+
 
 
 if __name__ == "__main__":

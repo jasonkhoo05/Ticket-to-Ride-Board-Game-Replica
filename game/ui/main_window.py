@@ -7,25 +7,11 @@ from tkinter import messagebox, ttk
 
 from game import config
 from game.cards.destination_ticket_card import DestinationTicketCard
-from game.cards.destination_ticket_deck import DestinationTicketDeck
-from game.cards.locomotive_card import LocomotiveCard
 from game.cards.train_car_card import TrainCarCard
-from game.enums import CardColour, CardColourOrGray, GamePhase, TurnActionType
-from game.models.city import City
-from game.models.game import Game
+from game.enums import CardColour, CardColourOrGray, TurnActionType
+from game.factories.demo_game_factory import DemoGameFactory
 from game.models.player import Player
-from game.models.route import Route
 from game.models.turn import Turn
-
-
-CITY_POSITIONS = {
-    "London": (130, 130),
-    "Oxford": (320, 220),
-    "Bristol": (130, 360),
-    "Bath": (320, 420),
-    "Cardiff": (520, 340),
-    "Swansea": (720, 230),
-}
 
 ROUTE_COLOURS = {
     CardColourOrGray.BLUE: "#2f80ed",
@@ -35,7 +21,7 @@ ROUTE_COLOURS = {
     CardColourOrGray.BLACK: "#2d2d2d",
     CardColourOrGray.WHITE: "#d8d8d8",
     CardColourOrGray.ORANGE: "#df7f2a",
-    CardColourOrGray.PINK: "#c85ca8",
+    CardColourOrGray.PURPLE: "#c85ca8",
     CardColourOrGray.GRAY: "#858585",
 }
 
@@ -47,7 +33,9 @@ class MainWindow:
         self.root.geometry(f"{config.WINDOW_WIDTH}x{config.WINDOW_HEIGHT}")
         self.root.minsize(1080, 720)
 
-        self.game = self._create_demo_game()
+        demo_setup = DemoGameFactory().create()
+        self.game = demo_setup.game
+        self.board_layout = demo_setup.board_layout
         self.selected_route_index = tk.IntVar(value=0)
         self.selected_colour = tk.StringVar(value=CardColour.BLUE.name)
         self.status_text = tk.StringVar(value="Choose a route and matching cards to claim it.")
@@ -56,51 +44,6 @@ class MainWindow:
 
         self._build_layout()
         self._refresh_all()
-
-    def _create_demo_game(self) -> Game:
-        cities = {name: City(name) for name in CITY_POSITIONS}
-        routes = [
-            Route(3, CardColourOrGray.BLUE, cities["London"], cities["Oxford"]),
-            Route(2, CardColourOrGray.RED, cities["Oxford"], cities["Bath"]),
-            Route(4, CardColourOrGray.GRAY, cities["Bristol"], cities["Cardiff"]),
-            Route(3, CardColourOrGray.GREEN, cities["Cardiff"], cities["Swansea"]),
-        ]
-
-        player = Player(name="Jason")
-        player.hand.extend(
-            [
-                TrainCarCard(CardColour.BLUE),
-                TrainCarCard(CardColour.BLUE),
-                LocomotiveCard(),
-                TrainCarCard(CardColour.RED),
-                TrainCarCard(CardColour.RED),
-                TrainCarCard(CardColour.GREEN),
-                TrainCarCard(CardColour.GREEN),
-                TrainCarCard(CardColour.GREEN),
-                TrainCarCard(CardColour.YELLOW),
-            ]
-        )
-        other_player = Player(name="Ian")
-
-        tickets = DestinationTicketDeck(
-            cards=[
-                DestinationTicketCard(cities["London"], cities["Bath"], 5),
-                DestinationTicketCard(cities["Bristol"], cities["Swansea"], 7),
-                DestinationTicketCard(cities["Oxford"], cities["Cardiff"], 4),
-                DestinationTicketCard(cities["London"], cities["Cardiff"], 8),
-                DestinationTicketCard(cities["Bath"], cities["Swansea"], 6),
-            ]
-        )
-
-        game = Game(
-            players=[player, other_player],
-            destination_ticket_deck=tickets,
-            phase=GamePhase.IN_PROGRESS,
-        )
-        game.board.cities = list(cities.values())
-        game.board.routes = routes
-        game.current_turn = Turn(current_player=player)
-        return game
 
     def _build_layout(self) -> None:
         container = ttk.Frame(self.root, padding=16)
@@ -281,16 +224,10 @@ class MainWindow:
         self.canvas.delete("all")
         width = max(self.canvas.winfo_width(), 1)
         height = max(self.canvas.winfo_height(), 1)
-        scale_x = width / 850
-        scale_y = height / 520
-
-        def point(city: City) -> tuple[float, float]:
-            x, y = CITY_POSITIONS[city.name]
-            return x * scale_x, y * scale_y
 
         for index, route in enumerate(self.game.board.routes):
-            x1, y1 = point(route.city_a)
-            x2, y2 = point(route.city_b)
+            x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
+            x2, y2 = self.board_layout.get_scaled_city_position(route.city_b, width, height)
             colour = "#4f7f4f" if route.claimed_by else ROUTE_COLOURS[route.colour_requirement]
             width_px = 10 if index == self.selected_route_index.get() else 7
             self.canvas.create_line(x1, y1, x2, y2, width=width_px, fill=colour, capstyle=tk.ROUND)
@@ -299,28 +236,26 @@ class MainWindow:
             self.canvas.create_text(mid_x, mid_y - 14, text=str(route.length), fill="#1f1f1f")
 
         for city in self.game.board.cities:
-            x, y = point(city)
+            x, y = self.board_layout.get_scaled_city_position(city, width, height)
             self.canvas.create_oval(x - 12, y - 12, x + 12, y + 12, fill="#fffaf0", outline="#282828", width=2)
             self.canvas.create_text(x, y + 26, text=city.name, fill="#1f1f1f")
 
     def _handle_canvas_click(self, event: tk.Event) -> None:
         width = max(self.canvas.winfo_width(), 1)
         height = max(self.canvas.winfo_height(), 1)
-        scale_x = width / 850
-        scale_y = height / 520
         closest_index = 0
         closest_distance = float("inf")
 
         for index, route in enumerate(self.game.board.routes):
-            x1, y1 = CITY_POSITIONS[route.city_a.name]
-            x2, y2 = CITY_POSITIONS[route.city_b.name]
+            x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
+            x2, y2 = self.board_layout.get_scaled_city_position(route.city_b, width, height)
             distance = self._distance_to_segment(
                 event.x,
                 event.y,
-                x1 * scale_x,
-                y1 * scale_y,
-                x2 * scale_x,
-                y2 * scale_y,
+                x1,
+                y1,
+                x2,
+                y2,
             )
             if distance < closest_distance:
                 closest_distance = distance

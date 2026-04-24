@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import math
 import tkinter as tk
+import tkinter.font as tkfont
 from tkinter import messagebox, ttk
 
 from game import config
@@ -25,6 +27,13 @@ ROUTE_COLOURS = {
     CardColourOrGray.GRAY: "#858585",
 }
 
+BOARD_BACKGROUND = "#efe6d3"
+CITY_FILL = "#f8f1df"
+CITY_OUTLINE = "#3b3126"
+CITY_LABEL_COLOUR = "#2b2118"
+ROUTE_OUTLINE = "#4a3b2b"
+SELECTED_ROUTE_OUTLINE = "#d4af37"
+
 
 class MainWindow:
     def __init__(self) -> None:
@@ -42,8 +51,18 @@ class MainWindow:
         self.card_vars: list[tk.BooleanVar] = []
         self.ticket_vars: list[tk.BooleanVar] = []
 
+        self._configure_styles()
         self._build_layout()
         self._refresh_all()
+
+    def _configure_styles(self) -> None:
+        title_font = tkfont.nametofont("TkDefaultFont").copy()
+        title_font.configure(size=20, weight="bold")
+        city_font = tkfont.nametofont("TkDefaultFont").copy()
+        city_font.configure(size=11, weight="bold")
+
+        self.title_font = title_font
+        self.city_font = city_font
 
     def _build_layout(self) -> None:
         container = ttk.Frame(self.root, padding=16)
@@ -52,7 +71,7 @@ class MainWindow:
         header = ttk.Frame(container, padding=(0, 0, 0, 12))
         header.pack(fill=tk.X)
 
-        ttk.Label(header, text=config.APP_TITLE, font=("Segoe UI", 20, "bold")).pack(anchor=tk.W)
+        ttk.Label(header, text=config.APP_TITLE, font=self.title_font).pack(anchor=tk.W)
         ttk.Label(header, textvariable=self.status_text).pack(anchor=tk.W)
 
         content = ttk.Frame(container)
@@ -64,17 +83,38 @@ class MainWindow:
         self.board_panel = self._create_panel(content, "Board", 0, 0)
         self.sidebar_panel = self._create_panel(content, "Player Actions", 0, 1)
 
-        self.canvas = tk.Canvas(self.board_panel, bg="#f6f4ee", highlightthickness=0)
+        self.canvas = tk.Canvas(self.board_panel, bg=BOARD_BACKGROUND, highlightthickness=0)
         self.canvas.pack(fill=tk.BOTH, expand=True)
         self.canvas.bind("<Configure>", lambda _event: self._draw_board())
         self.canvas.bind("<Button-1>", self._handle_canvas_click)
 
-        self.player_summary = ttk.LabelFrame(self.sidebar_panel, text="Current Player", padding=12)
+        self.sidebar_canvas = tk.Canvas(self.sidebar_panel, highlightthickness=0, borderwidth=0)
+        self.sidebar_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self.sidebar_scrollbar = ttk.Scrollbar(
+            self.sidebar_panel,
+            orient=tk.VERTICAL,
+            command=self.sidebar_canvas.yview,
+        )
+        self.sidebar_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.sidebar_canvas.configure(yscrollcommand=self.sidebar_scrollbar.set)
+
+        self.sidebar_content = ttk.Frame(self.sidebar_canvas)
+        self.sidebar_window_id = self.sidebar_canvas.create_window(
+            (0, 0),
+            window=self.sidebar_content,
+            anchor="nw",
+        )
+        self.sidebar_content.bind("<Configure>", self._on_sidebar_content_configure)
+        self.sidebar_canvas.bind("<Configure>", self._on_sidebar_canvas_configure)
+        self.sidebar_canvas.bind("<Enter>", self._bind_sidebar_mousewheel)
+        self.sidebar_canvas.bind("<Leave>", self._unbind_sidebar_mousewheel)
+
+        self.player_summary = ttk.LabelFrame(self.sidebar_content, text="Current Player", padding=12)
         self.player_summary.pack(fill=tk.X, pady=(0, 12))
         self.player_text = tk.StringVar()
         ttk.Label(self.player_summary, textvariable=self.player_text).pack(anchor=tk.W)
 
-        self.route_section = ttk.LabelFrame(self.sidebar_panel, text="Claim Route", padding=12)
+        self.route_section = ttk.LabelFrame(self.sidebar_content, text="Claim Route", padding=12)
         self.route_section.pack(fill=tk.BOTH, expand=True, pady=(0, 12))
         self.route_options_frame = ttk.Frame(self.route_section)
         self.route_options_frame.pack(fill=tk.X)
@@ -97,7 +137,7 @@ class MainWindow:
         self.claim_button = ttk.Button(self.route_section, text="Claim selected route", command=self._claim_route)
         self.claim_button.pack(fill=tk.X)
 
-        self.ticket_section = ttk.LabelFrame(self.sidebar_panel, text="Destination Tickets", padding=12)
+        self.ticket_section = ttk.LabelFrame(self.sidebar_content, text="Destination Tickets", padding=12)
         self.ticket_section.pack(fill=tk.BOTH, expand=True, pady=(0, 12))
         self.draw_tickets_button = ttk.Button(
             self.ticket_section,
@@ -115,7 +155,7 @@ class MainWindow:
         self.confirm_tickets_button.pack(fill=tk.X)
 
         self.end_turn_button = ttk.Button(
-            self.sidebar_panel,
+            self.sidebar_content,
             text="End turn",
             command=self._end_turn,
         )
@@ -125,6 +165,23 @@ class MainWindow:
         panel = ttk.LabelFrame(parent, text=title, padding=12)
         panel.grid(row=row, column=column, sticky="nsew", padx=(0, 12) if column == 0 else 0)
         return panel
+
+    def _on_sidebar_content_configure(self, _event: tk.Event) -> None:
+        self.sidebar_canvas.configure(scrollregion=self.sidebar_canvas.bbox("all"))
+
+    def _on_sidebar_canvas_configure(self, event: tk.Event) -> None:
+        self.sidebar_canvas.itemconfigure(self.sidebar_window_id, width=event.width)
+
+    def _bind_sidebar_mousewheel(self, _event: tk.Event) -> None:
+        self.root.bind_all("<MouseWheel>", self._on_sidebar_mousewheel)
+
+    def _unbind_sidebar_mousewheel(self, _event: tk.Event) -> None:
+        self.root.unbind_all("<MouseWheel>")
+
+    def _on_sidebar_mousewheel(self, event: tk.Event) -> None:
+        if self.sidebar_canvas.winfo_height() >= self.sidebar_content.winfo_reqheight():
+            return
+        self.sidebar_canvas.yview_scroll(int(-event.delta / 120), "units")
 
     def _refresh_all(self) -> None:
         self._refresh_player_summary()
@@ -229,16 +286,34 @@ class MainWindow:
             x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
             x2, y2 = self.board_layout.get_scaled_city_position(route.city_b, width, height)
             colour = "#4f7f4f" if route.claimed_by else ROUTE_COLOURS[route.colour_requirement]
-            width_px = 10 if index == self.selected_route_index.get() else 7
-            self.canvas.create_line(x1, y1, x2, y2, width=width_px, fill=colour, capstyle=tk.ROUND)
-            mid_x = (x1 + x2) / 2
-            mid_y = (y1 + y2) / 2
-            self.canvas.create_text(mid_x, mid_y - 14, text=str(route.length), fill="#1f1f1f")
+            self._draw_route_segments(
+                x1,
+                y1,
+                x2,
+                y2,
+                route.length,
+                fill_colour=colour,
+                is_selected=index == self.selected_route_index.get(),
+            )
 
         for city in self.game.board.cities:
             x, y = self.board_layout.get_scaled_city_position(city, width, height)
-            self.canvas.create_oval(x - 12, y - 12, x + 12, y + 12, fill="#fffaf0", outline="#282828", width=2)
-            self.canvas.create_text(x, y + 26, text=city.name, fill="#1f1f1f")
+            self.canvas.create_oval(
+                x - 10,
+                y - 10,
+                x + 10,
+                y + 10,
+                fill=CITY_FILL,
+                outline=CITY_OUTLINE,
+                width=2,
+            )
+            self.canvas.create_text(
+                x,
+                y + 28,
+                text=city.name,
+                fill=CITY_LABEL_COLOUR,
+                font=self.city_font,
+            )
 
     def _handle_canvas_click(self, event: tk.Event) -> None:
         width = max(self.canvas.winfo_width(), 1)
@@ -264,6 +339,70 @@ class MainWindow:
         if closest_distance <= 24:
             self.selected_route_index.set(closest_index)
             self._draw_board()
+
+    def _draw_route_segments(
+        self,
+        x1: float,
+        y1: float,
+        x2: float,
+        y2: float,
+        length: int,
+        *,
+        fill_colour: str,
+        is_selected: bool,
+    ) -> None:
+        dx = x2 - x1
+        dy = y2 - y1
+        distance = math.hypot(dx, dy)
+        if distance == 0:
+            return
+
+        unit_x = dx / distance
+        unit_y = dy / distance
+
+        city_padding = 20
+        start_x = x1 + unit_x * city_padding
+        start_y = y1 + unit_y * city_padding
+        end_x = x2 - unit_x * city_padding
+        end_y = y2 - unit_y * city_padding
+
+        usable_dx = end_x - start_x
+        usable_dy = end_y - start_y
+        usable_distance = math.hypot(usable_dx, usable_dy)
+        if usable_distance == 0:
+            return
+
+        gap = min(10.0, max(4.0, usable_distance * 0.04))
+        segment_length = max(16.0, (usable_distance - gap * (length - 1)) / length)
+        perpendicular_x = -unit_y
+        perpendicular_y = unit_x
+        segment_half_width = 7.0
+        outline = SELECTED_ROUTE_OUTLINE if is_selected else ROUTE_OUTLINE
+        outline_width = 3 if is_selected else 2
+
+        for index in range(length):
+            offset = index * (segment_length + gap)
+            segment_start_x = start_x + unit_x * offset
+            segment_start_y = start_y + unit_y * offset
+            segment_end_x = segment_start_x + unit_x * segment_length
+            segment_end_y = segment_start_y + unit_y * segment_length
+
+            points = [
+                segment_start_x + perpendicular_x * segment_half_width,
+                segment_start_y + perpendicular_y * segment_half_width,
+                segment_end_x + perpendicular_x * segment_half_width,
+                segment_end_y + perpendicular_y * segment_half_width,
+                segment_end_x - perpendicular_x * segment_half_width,
+                segment_end_y - perpendicular_y * segment_half_width,
+                segment_start_x - perpendicular_x * segment_half_width,
+                segment_start_y - perpendicular_y * segment_half_width,
+            ]
+            self.canvas.create_polygon(
+                points,
+                fill=fill_colour,
+                outline=outline,
+                width=outline_width,
+            )
 
     def _claim_route(self) -> None:
         player = self._current_player()

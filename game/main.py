@@ -1,5 +1,19 @@
-from ui.main_window import MainWindow
+from __future__ import annotations
 
-if __name__ == "__main__":
+import sys
+from pathlib import Path
+
+if __package__ in {None, ""}:
+    project_root = Path(__file__).resolve().parent.parent
+    if str(project_root) not in sys.path:
+        sys.path.insert(0, str(project_root))
+
+from game.ui.main_window import MainWindow
+
+
+def main() -> None:
     app = MainWindow()
     app.run()
+
+if __name__ == "__main__":
+    main()

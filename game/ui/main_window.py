@@ -10,10 +10,9 @@ from tkinter import messagebox, ttk
 from game import config
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.cards.train_car_card import TrainCarCard
-from game.enums import CardColour, CardColourOrGray, TurnActionType
+from game.enums import CardColour, CardColourOrGray, GamePhase, TurnActionType
 from game.factories.demo_game_factory import DemoGameFactory
 from game.models.player import Player
-from game.models.turn import Turn
 
 ROUTE_COLOURS = {
     CardColourOrGray.BLUE: "#2f80ed",
@@ -50,10 +49,16 @@ class MainWindow:
         self.status_text = tk.StringVar(value="Choose a route and matching cards to claim it.")
         self.card_vars: list[tk.BooleanVar] = []
         self.ticket_vars: list[tk.BooleanVar] = []
+        self.train_market_text = tk.StringVar()
 
         self._configure_styles()
         self._build_layout()
         self._refresh_all()
+        if self.game.phase == GamePhase.SETUP:
+            self.status_text.set(
+                f"Setup: {self._current_player().name} must keep at least "
+                f"{self.game.initial_destination_ticket_minimum_keep} destination tickets."
+            )
 
     def _configure_styles(self) -> None:
         title_font = tkfont.nametofont("TkDefaultFont").copy()
@@ -113,6 +118,18 @@ class MainWindow:
         self.player_summary.pack(fill=tk.X, pady=(0, 12))
         self.player_text = tk.StringVar()
         ttk.Label(self.player_summary, textvariable=self.player_text).pack(anchor=tk.W)
+
+        self.train_cards_section = ttk.LabelFrame(self.sidebar_content, text="Train Car Cards", padding=12)
+        self.train_cards_section.pack(fill=tk.X, pady=(0, 12))
+        ttk.Label(self.train_cards_section, textvariable=self.train_market_text, justify=tk.LEFT).pack(anchor=tk.W)
+        self.blind_draw_button = ttk.Button(
+            self.train_cards_section,
+            text="Draw blind card",
+            command=self._draw_blind_train_card,
+        )
+        self.blind_draw_button.pack(fill=tk.X, pady=(8, 8))
+        self.face_up_buttons_frame = ttk.Frame(self.train_cards_section)
+        self.face_up_buttons_frame.pack(fill=tk.X)
 
         self.route_section = ttk.LabelFrame(self.sidebar_content, text="Claim Route", padding=12)
         self.route_section.pack(fill=tk.BOTH, expand=True, pady=(0, 12))
@@ -185,6 +202,7 @@ class MainWindow:
 
     def _refresh_all(self) -> None:
         self._refresh_player_summary()
+        self._refresh_train_market()
         self._refresh_route_options()
         self._refresh_card_options()
         self._refresh_ticket_options()
@@ -198,12 +216,39 @@ class MainWindow:
         action = self.game.current_turn.action_taken.name if self.game.current_turn else "NONE"
         self.player_text.set(
             f"{player.name}\n"
+            f"Phase: {self.game.phase.name}\n"
+            f"Pieces: {player.piece_colour.name.title() if player.piece_colour else 'Unassigned'}\n"
             f"Score: {player.scoring_marker.score}\n"
             f"Trains: {player.remaining_train_pieces}\n"
             f"Claimed routes: {claimed_count}\n"
             f"Destination tickets: {ticket_count}\n"
             f"Turn action: {action}"
         )
+
+    def _refresh_train_market(self) -> None:
+        face_up_cards = self.game.train_car_deck.face_up_cards
+        face_up_lines = [
+            f"{index + 1}. {self._card_label(card)}"
+            for index, card in enumerate(face_up_cards)
+        ]
+        face_up_text = "\n".join(face_up_lines) if face_up_lines else "None"
+        self.train_market_text.set(
+            f"Draw pile: {self.game.train_car_deck.remaining_count()}\n"
+            f"Discard pile: {len(self.game.train_car_deck.discard_pile)}\n"
+            f"Face-up cards:\n{face_up_text}"
+        )
+
+        for child in self.face_up_buttons_frame.winfo_children():
+            child.destroy()
+
+        can_draw_train_cards = self._can_draw_train_cards()
+        for index, card in enumerate(face_up_cards):
+            ttk.Button(
+                self.face_up_buttons_frame,
+                text=f"Take {index + 1}: {self._card_label(card)}",
+                command=lambda idx=index: self._draw_face_up_train_card(idx),
+                state=tk.NORMAL if can_draw_train_cards else tk.DISABLED,
+            ).pack(fill=tk.X, pady=1)
 
     def _refresh_route_options(self) -> None:
         for child in self.route_options_frame.winfo_children():
@@ -243,9 +288,14 @@ class MainWindow:
         self.ticket_vars = []
         pending = self._pending_destination_tickets()
         if pending:
-            ttk.Label(self.pending_tickets_frame, text="Select at least one ticket to keep.").pack(anchor=tk.W)
+            minimum_keep = 2 if self.game.phase == GamePhase.SETUP else 1
+            ttk.Label(
+                self.pending_tickets_frame,
+                text=f"Select at least {minimum_keep} ticket(s) to keep.",
+            ).pack(anchor=tk.W)
             for ticket in pending:
-                var = tk.BooleanVar(value=True)
+                default_selected = True if self.game.phase != GamePhase.SETUP else len(self.ticket_vars) < minimum_keep
+                var = tk.BooleanVar(value=default_selected)
                 self.ticket_vars.append(var)
                 ttk.Checkbutton(
                     self.pending_tickets_frame,
@@ -266,13 +316,25 @@ class MainWindow:
         pending = bool(self._pending_destination_tickets())
         can_take_action = turn is not None and turn.action_taken == TurnActionType.NONE
         can_confirm = pending
+        in_setup = self.game.phase == GamePhase.SETUP
 
-        self.claim_button.configure(state=tk.NORMAL if can_take_action else tk.DISABLED)
+        self.claim_button.configure(state=tk.NORMAL if can_take_action and not in_setup else tk.DISABLED)
         self.draw_tickets_button.configure(
-            state=tk.NORMAL if self.game.can_draw_destination_tickets(self._current_player()) else tk.DISABLED
+            state=tk.NORMAL
+            if not in_setup and self.game.can_draw_destination_tickets(self._current_player())
+            else tk.DISABLED
         )
         self.confirm_tickets_button.configure(state=tk.NORMAL if can_confirm else tk.DISABLED)
-        self.end_turn_button.configure(state=tk.DISABLED if pending else tk.NORMAL)
+        can_end_turn = (
+            not pending
+            and not in_setup
+            and (
+                turn is None
+                or turn.action_taken != TurnActionType.DRAW_TRAIN_CARD
+            )
+        )
+        self.end_turn_button.configure(state=tk.NORMAL if can_end_turn else tk.DISABLED)
+        self.blind_draw_button.configure(state=tk.NORMAL if self._can_draw_train_cards() else tk.DISABLED)
 
     def _draw_board(self) -> None:
         if not hasattr(self, "canvas"):
@@ -437,12 +499,23 @@ class MainWindow:
         kept = [ticket for ticket, var in zip(drawn, self.ticket_vars, strict=False) if var.get()]
 
         try:
-            self.game.confirm_destination_ticket_choice(player, drawn, kept)
+            if self.game.phase == GamePhase.SETUP:
+                current_player_name = player.name
+                self.game.confirm_initial_destination_ticket_choice(player, kept)
+                if self.game.phase == GamePhase.SETUP:
+                    self.status_text.set(
+                        f"{current_player_name} finished setup. "
+                        f"{self._current_player().name} must choose starting tickets."
+                    )
+                else:
+                    self.status_text.set(f"Setup complete. {self._current_player().name}'s turn.")
+            else:
+                self.game.confirm_destination_ticket_choice(player, drawn, kept)
+                self.status_text.set(f"{player.name} kept {len(kept)} destination ticket(s).")
         except ValueError as error:
             messagebox.showwarning("Tickets not kept", str(error))
             return
 
-        self.status_text.set(f"{player.name} kept {len(kept)} destination ticket(s).")
         self._refresh_all()
 
     def _end_turn(self) -> None:
@@ -450,9 +523,37 @@ class MainWindow:
             messagebox.showwarning("Finish ticket choice", "Choose which destination tickets to keep first.")
             return
 
-        self.game.current_player_index = (self.game.current_player_index + 1) % len(self.game.players)
-        self.game.current_turn = Turn(current_player=self._current_player())
+        self.game.advance_turn()
         self.status_text.set(f"{self._current_player().name}'s turn.")
+        self._refresh_all()
+
+    def _draw_blind_train_card(self) -> None:
+        self._draw_train_car_card()
+
+    def _draw_face_up_train_card(self, face_up_index: int) -> None:
+        self._draw_train_car_card(face_up_index)
+
+    def _draw_train_car_card(self, face_up_index: int | None = None) -> None:
+        player = self._current_player()
+        previous_player_name = player.name
+        card = self.game.draw_train_car_card(player, face_up_index)
+        if card is None:
+            messagebox.showinfo(
+                "Train card not drawn",
+                "That train card draw is not allowed right now.",
+            )
+            return
+
+        drawn_label = self._card_label(card)
+        current_player_name = self._current_player().name
+        if current_player_name != previous_player_name:
+            self.status_text.set(f"{previous_player_name} drew {drawn_label}. {current_player_name}'s turn.")
+        else:
+            remaining_draws = max(0, 2 - self.game.current_turn.drawn_train_cards_count)
+            self.status_text.set(
+                f"{previous_player_name} drew {drawn_label}. "
+                f"{remaining_draws} train card draw(s) remaining this turn."
+            )
         self._refresh_all()
 
     def _current_player(self) -> Player:
@@ -462,6 +563,11 @@ class MainWindow:
         if self.game.current_turn is None:
             return []
         return list(self.game.current_turn.pending_destination_tickets)
+
+    def _can_draw_train_cards(self) -> bool:
+        if self.game.phase != GamePhase.IN_PROGRESS or self.game.current_turn is None:
+            return False
+        return self.game.current_turn.can_draw_train_car_cards()
 
     def _card_label(self, card: TrainCarCard) -> str:
         return "Locomotive" if card.colour == CardColour.LOCOMOTIVE else card.colour.name.title()

@@ -34,6 +34,8 @@ class Game:
     final_round_triggered_by: Player | None = None
     final_round_turns_remaining: int = 0
     train_car_deck: TrainCarDeck = field(default_factory=TrainCarDeck)
+    initial_destination_ticket_draw_count: int = 3
+    initial_destination_ticket_minimum_keep: int = 2
 
     def claim_route(
         self,

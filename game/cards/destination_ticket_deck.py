@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass, field
 
 from game.cards.destination_ticket_card import DestinationTicketCard
@@ -10,6 +11,9 @@ from game.cards.destination_ticket_card import DestinationTicketCard
 @dataclass(slots=True)
 class DestinationTicketDeck:
     cards: list[DestinationTicketCard] = field(default_factory=list)
+
+    def shuffle(self) -> None:
+        random.shuffle(self.cards)
 
     def draw_up_to(self, count: int) -> list[DestinationTicketCard]:
         draw_count = min(count, len(self.cards))

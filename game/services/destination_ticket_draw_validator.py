@@ -33,8 +33,9 @@ class DestinationTicketDrawValidator:
         expected_drawn: list["DestinationTicketCard"],
         provided_drawn: list["DestinationTicketCard"],
         kept: list["DestinationTicketCard"],
+        minimum_to_keep: int = 1,
     ) -> bool:
-        if not expected_drawn or not kept:
+        if not expected_drawn or len(kept) < minimum_to_keep:
             return False
 
         if not self._contains_same_cards(expected_drawn, provided_drawn):

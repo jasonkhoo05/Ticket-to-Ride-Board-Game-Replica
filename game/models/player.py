@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 @dataclass(slots=True)
 class Player:
     name: str
+    piece_colour: CardColour | None = None
     hand: list[TrainCarCard] = field(default_factory=list)
     claimed_routes: list["Route"] = field(default_factory=list)
     scoring_marker: ScoringMarker = field(default_factory=ScoringMarker)

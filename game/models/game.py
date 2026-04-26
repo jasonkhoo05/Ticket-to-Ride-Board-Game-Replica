@@ -108,6 +108,62 @@ class Game:
         self.destination_ticket_deck.return_to_bottom(returned_cards)
         self.current_turn.clear_pending_destination_tickets()
 
+    def begin_initial_destination_ticket_selection(self) -> None:
+        if not self.players:
+            return
+
+        self.phase = GamePhase.SETUP
+        self.current_player_index = 0
+        self.current_turn = Turn(current_player=self.players[self.current_player_index])
+        self.current_turn.set_pending_destination_tickets(
+            self.destination_ticket_deck.draw_up_to(self.initial_destination_ticket_draw_count)
+        )
+
+    def confirm_initial_destination_ticket_choice(
+        self,
+        player: Player,
+        kept: list[DestinationTicketCard],
+    ) -> None:
+        if self.phase != GamePhase.SETUP:
+            raise ValueError("Initial destination ticket selection is only available during setup.")
+
+        if self.current_turn is None or self.current_turn.current_player != player:
+            raise ValueError("Only the current setup player can confirm destination ticket choices.")
+
+        expected_drawn = list(self.current_turn.pending_destination_tickets)
+        validator = DestinationTicketDrawValidator()
+        if not validator.is_valid_confirmation(
+            expected_drawn,
+            expected_drawn,
+            kept,
+            minimum_to_keep=self.initial_destination_ticket_minimum_keep,
+        ):
+            raise ValueError(
+                "During setup, a player must keep at least "
+                f"{self.initial_destination_ticket_minimum_keep} destination tickets."
+            )
+
+        player.add_destination_tickets(list(kept))
+
+        returned_cards = list(expected_drawn)
+        for card in kept:
+            returned_cards.remove(card)
+
+        self.destination_ticket_deck.return_to_bottom(returned_cards)
+        self.current_turn.clear_pending_destination_tickets()
+
+        if self.current_player_index < len(self.players) - 1:
+            self.current_player_index += 1
+            self.current_turn = Turn(current_player=self.players[self.current_player_index])
+            self.current_turn.set_pending_destination_tickets(
+                self.destination_ticket_deck.draw_up_to(self.initial_destination_ticket_draw_count)
+            )
+            return
+
+        self.phase = GamePhase.IN_PROGRESS
+        self.current_player_index = 0
+        self.current_turn = Turn(current_player=self.players[self.current_player_index])
+
     def check_end_game_trigger(self) -> bool:
         current_player = self.players[self.current_player_index]
         return current_player.get_remaining_train_pieces() <= 2

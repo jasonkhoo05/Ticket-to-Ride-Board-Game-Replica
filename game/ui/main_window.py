@@ -32,6 +32,17 @@ CITY_OUTLINE = "#3b3126"
 CITY_LABEL_COLOUR = "#2b2118"
 ROUTE_OUTLINE = "#4a3b2b"
 SELECTED_ROUTE_OUTLINE = "#d4af37"
+TRAIN_CARD_COLOURS = {
+    CardColour.BLUE: ("#d9ebff", "#2f80ed", "#12355b"),
+    CardColour.RED: ("#ffe0e0", "#d64545", "#5e1d1d"),
+    CardColour.GREEN: ("#def5e5", "#3a9d5d", "#1f4f30"),
+    CardColour.YELLOW: ("#fff1bf", "#c79617", "#5c460d"),
+    CardColour.BLACK: ("#d8d8d8", "#2d2d2d", "#111111"),
+    CardColour.WHITE: ("#ffffff", "#b8b8b8", "#3b3126"),
+    CardColour.ORANGE: ("#ffe6d1", "#df7f2a", "#6b3c12"),
+    CardColour.PURPLE: ("#f1dcff", "#9b59b6", "#432252"),
+    CardColour.LOCOMOTIVE: ("#fff4d8", "#d4af37", "#5f4b10"),
+}
 
 
 class MainWindow:
@@ -39,7 +50,7 @@ class MainWindow:
         self.root = tk.Tk()
         self.root.title(config.APP_TITLE)
         self.root.geometry(f"{config.WINDOW_WIDTH}x{config.WINDOW_HEIGHT}")
-        self.root.minsize(1080, 720)
+        self.root.minsize(1400, 840)
 
         demo_setup = DemoGameFactory().create()
         self.game = demo_setup.game
@@ -48,6 +59,7 @@ class MainWindow:
         self.selected_colour = tk.StringVar(value=CardColour.BLUE.name)
         self.status_text = tk.StringVar(value="Choose a route and matching cards to claim it.")
         self.card_vars: list[tk.BooleanVar] = []
+        self.selected_hand_indices: set[int] = set()
         self.ticket_vars: list[tk.BooleanVar] = []
         self.train_market_text = tk.StringVar()
 
@@ -61,28 +73,18 @@ class MainWindow:
             )
 
     def _configure_styles(self) -> None:
-        title_font = tkfont.nametofont("TkDefaultFont").copy()
-        title_font.configure(size=20, weight="bold")
         city_font = tkfont.nametofont("TkDefaultFont").copy()
-        city_font.configure(size=11, weight="bold")
-
-        self.title_font = title_font
+        city_font.configure(size=9, weight="bold")
         self.city_font = city_font
 
     def _build_layout(self) -> None:
         container = ttk.Frame(self.root, padding=16)
         container.pack(fill=tk.BOTH, expand=True)
 
-        header = ttk.Frame(container, padding=(0, 0, 0, 12))
-        header.pack(fill=tk.X)
-
-        ttk.Label(header, text=config.APP_TITLE, font=self.title_font).pack(anchor=tk.W)
-        ttk.Label(header, textvariable=self.status_text).pack(anchor=tk.W)
-
         content = ttk.Frame(container)
         content.pack(fill=tk.BOTH, expand=True)
-        content.columnconfigure(0, weight=3)
-        content.columnconfigure(1, weight=2)
+        content.columnconfigure(0, weight=7)
+        content.columnconfigure(1, weight=3)
         content.rowconfigure(0, weight=1)
 
         self.board_panel = self._create_panel(content, "Board", 0, 0)
@@ -128,8 +130,8 @@ class MainWindow:
             command=self._draw_blind_train_card,
         )
         self.blind_draw_button.pack(fill=tk.X, pady=(8, 8))
-        self.face_up_buttons_frame = ttk.Frame(self.train_cards_section)
-        self.face_up_buttons_frame.pack(fill=tk.X)
+        self.face_up_cards_frame = ttk.Frame(self.train_cards_section)
+        self.face_up_cards_frame.pack(fill=tk.X)
 
         self.route_section = ttk.LabelFrame(self.sidebar_content, text="Claim Route", padding=12)
         self.route_section.pack(fill=tk.BOTH, expand=True, pady=(0, 12))
@@ -150,7 +152,28 @@ class MainWindow:
 
         ttk.Label(self.route_section, text="Cards to spend").pack(anchor=tk.W)
         self.card_options_frame = ttk.Frame(self.route_section)
-        self.card_options_frame.pack(fill=tk.X, pady=(4, 8))
+        self.card_options_frame.pack(fill=tk.BOTH, expand=True, pady=(4, 8))
+        self.card_options_frame.columnconfigure(0, weight=1)
+        self.card_options_frame.rowconfigure(0, weight=1)
+
+        self.hand_canvas = tk.Canvas(self.card_options_frame, height=180, highlightthickness=0, borderwidth=0)
+        self.hand_canvas.grid(row=0, column=0, sticky="nsew")
+        self.hand_scrollbar = ttk.Scrollbar(
+            self.card_options_frame,
+            orient=tk.VERTICAL,
+            command=self.hand_canvas.yview,
+        )
+        self.hand_scrollbar.grid(row=0, column=1, sticky="ns")
+        self.hand_canvas.configure(yscrollcommand=self.hand_scrollbar.set)
+
+        self.hand_cards_frame = ttk.Frame(self.hand_canvas)
+        self.hand_window_id = self.hand_canvas.create_window(
+            (0, 0),
+            window=self.hand_cards_frame,
+            anchor="nw",
+        )
+        self.hand_cards_frame.bind("<Configure>", self._on_hand_cards_configure)
+        self.hand_canvas.bind("<Configure>", self._on_hand_canvas_configure)
         self.claim_button = ttk.Button(self.route_section, text="Claim selected route", command=self._claim_route)
         self.claim_button.pack(fill=tk.X)
 
@@ -227,28 +250,22 @@ class MainWindow:
 
     def _refresh_train_market(self) -> None:
         face_up_cards = self.game.train_car_deck.face_up_cards
-        face_up_lines = [
-            f"{index + 1}. {self._card_label(card)}"
-            for index, card in enumerate(face_up_cards)
-        ]
-        face_up_text = "\n".join(face_up_lines) if face_up_lines else "None"
         self.train_market_text.set(
             f"Draw pile: {self.game.train_car_deck.remaining_count()}\n"
-            f"Discard pile: {len(self.game.train_car_deck.discard_pile)}\n"
-            f"Face-up cards:\n{face_up_text}"
+            f"Discard pile: {len(self.game.train_car_deck.discard_pile)}"
         )
 
-        for child in self.face_up_buttons_frame.winfo_children():
+        for child in self.face_up_cards_frame.winfo_children():
             child.destroy()
 
         can_draw_train_cards = self._can_draw_train_cards()
         for index, card in enumerate(face_up_cards):
-            ttk.Button(
-                self.face_up_buttons_frame,
-                text=f"Take {index + 1}: {self._card_label(card)}",
-                command=lambda idx=index: self._draw_face_up_train_card(idx),
-                state=tk.NORMAL if can_draw_train_cards else tk.DISABLED,
-            ).pack(fill=tk.X, pady=1)
+            self._create_market_card(
+                self.face_up_cards_frame,
+                index,
+                card,
+                enabled=can_draw_train_cards,
+            )
 
     def _refresh_route_options(self) -> None:
         for child in self.route_options_frame.winfo_children():
@@ -268,18 +285,16 @@ class MainWindow:
             ).pack(anchor=tk.W, pady=1)
 
     def _refresh_card_options(self) -> None:
-        for child in self.card_options_frame.winfo_children():
+        for child in self.hand_cards_frame.winfo_children():
             child.destroy()
 
         self.card_vars = []
         for index, card in enumerate(self._current_player().hand):
-            var = tk.BooleanVar(value=False)
+            var = tk.BooleanVar(value=index in self.selected_hand_indices)
             self.card_vars.append(var)
-            ttk.Checkbutton(
-                self.card_options_frame,
-                text=f"{index + 1}. {self._card_label(card)}",
-                variable=var,
-            ).pack(anchor=tk.W)
+            self._create_hand_card(self.hand_cards_frame, index, card, var)
+
+        self._update_hand_scrollregion()
 
     def _refresh_ticket_options(self) -> None:
         for child in self.pending_tickets_frame.winfo_children():
@@ -337,6 +352,148 @@ class MainWindow:
         self.end_turn_button.configure(state=tk.NORMAL if can_end_turn else tk.DISABLED)
         self.blind_draw_button.configure(state=tk.NORMAL if self._can_draw_train_cards() else tk.DISABLED)
 
+    def _create_hand_card(
+        self,
+        parent: ttk.Frame,
+        index: int,
+        card: TrainCarCard,
+        selected_var: tk.BooleanVar,
+    ) -> None:
+        fill, border, text_colour = TRAIN_CARD_COLOURS[card.colour]
+        is_selected = selected_var.get()
+        row = index // 3
+        column = index % 3
+
+        card_frame = tk.Frame(
+            parent,
+            bg=fill,
+            bd=3 if is_selected else 2,
+            relief=tk.SOLID,
+            highlightbackground=SELECTED_ROUTE_OUTLINE if is_selected else border,
+            highlightcolor=SELECTED_ROUTE_OUTLINE if is_selected else border,
+            highlightthickness=2 if is_selected else 1,
+            cursor="hand2",
+            padx=8,
+            pady=8,
+        )
+        card_frame.grid(row=row, column=column, sticky="nsew", padx=4, pady=4)
+        parent.columnconfigure(column, weight=1)
+
+        number_label = tk.Label(
+            card_frame,
+            text=f"#{index + 1}",
+            bg=fill,
+            fg=text_colour,
+            font=("Segoe UI", 9, "bold"),
+            anchor="w",
+        )
+        number_label.pack(fill=tk.X)
+        name_label = tk.Label(
+            card_frame,
+            text=self._card_label(card),
+            bg=fill,
+            fg=text_colour,
+            font=("Segoe UI", 10, "bold"),
+            anchor="center",
+            justify=tk.CENTER,
+            wraplength=90,
+            height=2,
+        )
+        name_label.pack(fill=tk.BOTH, expand=True, pady=(6, 4))
+        state_label = tk.Label(
+            card_frame,
+            text="Selected" if is_selected else "Click to use",
+            bg=fill,
+            fg=text_colour,
+            font=("Segoe UI", 8),
+        )
+        state_label.pack(fill=tk.X)
+
+        for widget in (card_frame, number_label, name_label, state_label):
+            widget.bind("<Button-1>", lambda _event, idx=index: self._toggle_hand_card(idx))
+
+    def _create_market_card(
+        self,
+        parent: ttk.Frame,
+        index: int,
+        card: TrainCarCard,
+        *,
+        enabled: bool,
+    ) -> None:
+        fill, border, text_colour = TRAIN_CARD_COLOURS[card.colour]
+        display_fill = fill if enabled else "#e5e1d8"
+        display_border = border if enabled else "#9a9388"
+        display_text = text_colour if enabled else "#6f675c"
+        row = index // 2
+        column = index % 2
+
+        card_frame = tk.Frame(
+            parent,
+            bg=display_fill,
+            bd=2,
+            relief=tk.SOLID,
+            highlightbackground=display_border,
+            highlightcolor=display_border,
+            highlightthickness=1,
+            cursor="hand2" if enabled else "arrow",
+            padx=8,
+            pady=8,
+        )
+        card_frame.grid(row=row, column=column, sticky="nsew", padx=4, pady=4)
+        parent.columnconfigure(column, weight=1)
+
+        number_label = tk.Label(
+            card_frame,
+            text=f"Face-up #{index + 1}",
+            bg=display_fill,
+            fg=display_text,
+            font=("Segoe UI", 9, "bold"),
+            anchor="w",
+        )
+        number_label.pack(fill=tk.X)
+        name_label = tk.Label(
+            card_frame,
+            text=self._card_label(card),
+            bg=display_fill,
+            fg=display_text,
+            font=("Segoe UI", 10, "bold"),
+            anchor="center",
+            justify=tk.CENTER,
+            wraplength=110,
+            height=2,
+        )
+        name_label.pack(fill=tk.BOTH, expand=True, pady=(6, 4))
+        action_label = tk.Label(
+            card_frame,
+            text="Click to draw" if enabled else "Unavailable",
+            bg=display_fill,
+            fg=display_text,
+            font=("Segoe UI", 8),
+        )
+        action_label.pack(fill=tk.X)
+
+        if enabled:
+            for widget in (card_frame, number_label, name_label, action_label):
+                widget.bind("<Button-1>", lambda _event, idx=index: self._draw_face_up_train_card(idx))
+
+    def _toggle_hand_card(self, index: int) -> None:
+        if index >= len(self.card_vars):
+            return
+        if index in self.selected_hand_indices:
+            self.selected_hand_indices.remove(index)
+        else:
+            self.selected_hand_indices.add(index)
+        self._refresh_card_options()
+
+    def _on_hand_cards_configure(self, _event: tk.Event) -> None:
+        self._update_hand_scrollregion()
+
+    def _on_hand_canvas_configure(self, event: tk.Event) -> None:
+        self.hand_canvas.itemconfigure(self.hand_window_id, width=event.width)
+
+    def _update_hand_scrollregion(self) -> None:
+        self.hand_canvas.configure(scrollregion=self.hand_canvas.bbox("all"))
+
     def _draw_board(self) -> None:
         if not hasattr(self, "canvas"):
             return
@@ -362,17 +519,17 @@ class MainWindow:
         for city in self.game.board.cities:
             x, y = self.board_layout.get_scaled_city_position(city, width, height)
             self.canvas.create_oval(
-                x - 10,
-                y - 10,
-                x + 10,
-                y + 10,
+                x - 7,
+                y - 7,
+                x + 7,
+                y + 7,
                 fill=CITY_FILL,
                 outline=CITY_OUTLINE,
-                width=2,
+                width=1,
             )
             self.canvas.create_text(
                 x,
-                y + 28,
+                y + 20,
                 text=city.name,
                 fill=CITY_LABEL_COLOUR,
                 font=self.city_font,
@@ -423,7 +580,7 @@ class MainWindow:
         unit_x = dx / distance
         unit_y = dy / distance
 
-        city_padding = 20
+        city_padding = 14
         start_x = x1 + unit_x * city_padding
         start_y = y1 + unit_y * city_padding
         end_x = x2 - unit_x * city_padding
@@ -435,13 +592,13 @@ class MainWindow:
         if usable_distance == 0:
             return
 
-        gap = min(10.0, max(4.0, usable_distance * 0.04))
-        segment_length = max(16.0, (usable_distance - gap * (length - 1)) / length)
+        gap = min(8.0, max(3.0, usable_distance * 0.03))
+        segment_length = max(12.0, (usable_distance - gap * (length - 1)) / length)
         perpendicular_x = -unit_y
         perpendicular_y = unit_x
-        segment_half_width = 7.0
+        segment_half_width = 5.0
         outline = SELECTED_ROUTE_OUTLINE if is_selected else ROUTE_OUTLINE
-        outline_width = 3 if is_selected else 2
+        outline_width = 2 if is_selected else 1
 
         for index in range(length):
             offset = index * (segment_length + gap)
@@ -476,6 +633,7 @@ class MainWindow:
         chosen_colour = CardColour[self.selected_colour.get()]
 
         if self.game.claim_route(player, route, chosen_cards, chosen_colour):
+            self.selected_hand_indices.clear()
             self.status_text.set(f"{player.name} claimed {route.city_a.name} to {route.city_b.name}.")
             self._refresh_all()
             return
@@ -526,6 +684,7 @@ class MainWindow:
             messagebox.showwarning("Turn not ended", str(error))
             return
 
+        self.selected_hand_indices.clear()
         self.status_text.set(self._turn_summary_message(summary))
         self._refresh_all()
 
@@ -547,6 +706,7 @@ class MainWindow:
             return
 
         drawn_label = self._card_label(card)
+        self.selected_hand_indices.clear()
         summary = self.game.last_turn_summary
         if summary is not None:
             self.status_text.set(

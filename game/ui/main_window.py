@@ -56,21 +56,35 @@ class MainWindow:
         self.game = demo_setup.game
         self.board_layout = demo_setup.board_layout
         self.selected_route_index = tk.IntVar(value=0)
-        self.selected_colour = tk.StringVar(value=CardColour.BLUE.name)
         self.status_text = tk.StringVar(value="Choose a route and matching cards to claim it.")
         self.card_vars: list[tk.BooleanVar] = []
         self.selected_hand_indices: set[int] = set()
         self.ticket_vars: list[tk.BooleanVar] = []
         self.train_market_text = tk.StringVar()
+        self.turn_player_text = tk.StringVar()
+        self.turn_meta_text = tk.StringVar()
+        self.selected_route_text = tk.StringVar()
+        self.selected_route_meta_text = tk.StringVar()
+        self.selected_route_status_text = tk.StringVar()
+        self.claim_colour_text = tk.StringVar()
+        self.claim_cards_text = tk.StringVar()
+        self.turn_history: list[str] = []
+        self.selected_pending_ticket_indices: set[int] = set()
+        self.pending_ticket_count = 0
 
         self._configure_styles()
         self._build_layout()
         self._refresh_all()
         if self.game.phase == GamePhase.SETUP:
-            self.status_text.set(
+            setup_message = (
                 f"Setup: {self._current_player().name} must keep at least "
                 f"{self.game.initial_destination_ticket_minimum_keep} destination tickets."
             )
+            self.status_text.set(setup_message)
+            self._record_history(setup_message)
+        else:
+            self._record_history(f"{self._current_player().name}'s turn begins.")
+        self._refresh_history()
 
     def _configure_styles(self) -> None:
         city_font = tkfont.nametofont("TkDefaultFont").copy()
@@ -116,10 +130,35 @@ class MainWindow:
         self.sidebar_canvas.bind("<Enter>", self._bind_sidebar_mousewheel)
         self.sidebar_canvas.bind("<Leave>", self._unbind_sidebar_mousewheel)
 
-        self.player_summary = ttk.LabelFrame(self.sidebar_content, text="Current Player", padding=12)
+        self.player_summary = ttk.LabelFrame(self.sidebar_content, text="Turn", padding=12)
         self.player_summary.pack(fill=tk.X, pady=(0, 12))
-        self.player_text = tk.StringVar()
-        ttk.Label(self.player_summary, textvariable=self.player_text).pack(anchor=tk.W)
+        ttk.Label(self.player_summary, textvariable=self.turn_player_text, font=("Segoe UI", 12, "bold")).pack(
+            anchor=tk.W
+        )
+        ttk.Label(self.player_summary, textvariable=self.turn_meta_text, justify=tk.LEFT).pack(anchor=tk.W, pady=(2, 4))
+        ttk.Label(self.player_summary, textvariable=self.status_text, wraplength=300, justify=tk.LEFT).pack(
+            anchor=tk.W
+        )
+
+        self.history_section = ttk.LabelFrame(self.sidebar_content, text="History", padding=12)
+        self.history_section.pack(fill=tk.X, pady=(0, 12))
+        self.history_frame = ttk.Frame(self.history_section)
+        self.history_frame.pack(fill=tk.X)
+        self.history_listbox = tk.Listbox(
+            self.history_frame,
+            height=5,
+            activestyle="none",
+            relief=tk.FLAT,
+            highlightthickness=0,
+        )
+        self.history_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        self.history_scrollbar = ttk.Scrollbar(
+            self.history_frame,
+            orient=tk.VERTICAL,
+            command=self.history_listbox.yview,
+        )
+        self.history_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        self.history_listbox.configure(yscrollcommand=self.history_scrollbar.set)
 
         self.train_cards_section = ttk.LabelFrame(self.sidebar_content, text="Train Car Cards", padding=12)
         self.train_cards_section.pack(fill=tk.X, pady=(0, 12))
@@ -133,25 +172,25 @@ class MainWindow:
         self.face_up_cards_frame = ttk.Frame(self.train_cards_section)
         self.face_up_cards_frame.pack(fill=tk.X)
 
-        self.route_section = ttk.LabelFrame(self.sidebar_content, text="Claim Route", padding=12)
-        self.route_section.pack(fill=tk.BOTH, expand=True, pady=(0, 12))
-        self.route_options_frame = ttk.Frame(self.route_section)
-        self.route_options_frame.pack(fill=tk.X)
+        self.route_section = ttk.LabelFrame(self.sidebar_content, text="Selected Route", padding=12)
+        self.route_section.pack(fill=tk.X, pady=(0, 12))
+        ttk.Label(self.route_section, textvariable=self.selected_route_text, font=("Segoe UI", 11, "bold")).pack(
+            anchor=tk.W
+        )
+        ttk.Label(self.route_section, textvariable=self.selected_route_meta_text, justify=tk.LEFT).pack(
+            anchor=tk.W, pady=(2, 4)
+        )
+        ttk.Label(self.route_section, textvariable=self.selected_route_status_text, wraplength=300, justify=tk.LEFT).pack(
+            anchor=tk.W
+        )
 
-        colour_row = ttk.Frame(self.route_section)
-        colour_row.pack(fill=tk.X, pady=(8, 8))
-        ttk.Label(colour_row, text="Chosen colour").pack(side=tk.LEFT)
-        colour_values = [colour.name for colour in CardColour if colour != CardColour.LOCOMOTIVE]
-        ttk.Combobox(
-            colour_row,
-            textvariable=self.selected_colour,
-            values=colour_values,
-            state="readonly",
-            width=14,
-        ).pack(side=tk.RIGHT)
-
-        ttk.Label(self.route_section, text="Cards to spend").pack(anchor=tk.W)
-        self.card_options_frame = ttk.Frame(self.route_section)
+        self.claim_section = ttk.LabelFrame(self.sidebar_content, text="Claim Loadout", padding=12)
+        self.claim_section.pack(fill=tk.BOTH, expand=True, pady=(0, 12))
+        ttk.Label(self.claim_section, textvariable=self.claim_colour_text, justify=tk.LEFT).pack(anchor=tk.W)
+        ttk.Label(self.claim_section, textvariable=self.claim_cards_text, justify=tk.LEFT, wraplength=300).pack(
+            anchor=tk.W, pady=(2, 8)
+        )
+        self.card_options_frame = ttk.Frame(self.claim_section)
         self.card_options_frame.pack(fill=tk.BOTH, expand=True, pady=(4, 8))
         self.card_options_frame.columnconfigure(0, weight=1)
         self.card_options_frame.rowconfigure(0, weight=1)
@@ -174,7 +213,7 @@ class MainWindow:
         )
         self.hand_cards_frame.bind("<Configure>", self._on_hand_cards_configure)
         self.hand_canvas.bind("<Configure>", self._on_hand_canvas_configure)
-        self.claim_button = ttk.Button(self.route_section, text="Claim selected route", command=self._claim_route)
+        self.claim_button = ttk.Button(self.claim_section, text="Claim selected route", command=self._claim_route)
         self.claim_button.pack(fill=tk.X)
 
         self.ticket_section = ttk.LabelFrame(self.sidebar_content, text="Destination Tickets", padding=12)
@@ -185,8 +224,31 @@ class MainWindow:
             command=self._draw_destination_tickets,
         )
         self.draw_tickets_button.pack(fill=tk.X)
+        self.ticket_hint_text = tk.StringVar()
+        ttk.Label(self.ticket_section, textvariable=self.ticket_hint_text, justify=tk.LEFT, wraplength=300).pack(
+            anchor=tk.W, pady=(8, 4)
+        )
         self.pending_tickets_frame = ttk.Frame(self.ticket_section)
-        self.pending_tickets_frame.pack(fill=tk.X, pady=(8, 8))
+        self.pending_tickets_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 8))
+        self.pending_tickets_frame.columnconfigure(0, weight=1)
+        self.pending_tickets_frame.rowconfigure(0, weight=1)
+        self.ticket_canvas = tk.Canvas(self.pending_tickets_frame, height=150, highlightthickness=0, borderwidth=0)
+        self.ticket_canvas.grid(row=0, column=0, sticky="nsew")
+        self.ticket_scrollbar = ttk.Scrollbar(
+            self.pending_tickets_frame,
+            orient=tk.HORIZONTAL,
+            command=self.ticket_canvas.xview,
+        )
+        self.ticket_scrollbar.grid(row=1, column=0, sticky="ew")
+        self.ticket_canvas.configure(xscrollcommand=self.ticket_scrollbar.set)
+        self.ticket_cards_frame = ttk.Frame(self.ticket_canvas)
+        self.ticket_window_id = self.ticket_canvas.create_window(
+            (0, 0),
+            window=self.ticket_cards_frame,
+            anchor="nw",
+        )
+        self.ticket_cards_frame.bind("<Configure>", self._on_ticket_cards_configure)
+        self.ticket_canvas.bind("<Configure>", self._on_ticket_canvas_configure)
         self.confirm_tickets_button = ttk.Button(
             self.ticket_section,
             text="Keep selected tickets",
@@ -226,26 +288,21 @@ class MainWindow:
     def _refresh_all(self) -> None:
         self._refresh_player_summary()
         self._refresh_train_market()
-        self._refresh_route_options()
+        self._refresh_route_summary()
         self._refresh_card_options()
         self._refresh_ticket_options()
+        self._refresh_history()
         self._refresh_buttons()
         self._draw_board()
 
     def _refresh_player_summary(self) -> None:
         player = self._current_player()
-        ticket_count = len(player.destination_tickets)
-        claimed_count = len(player.claimed_routes)
-        action = self.game.current_turn.action_taken.name if self.game.current_turn else "NONE"
-        self.player_text.set(
-            f"{player.name}\n"
-            f"Phase: {self.game.phase.name}\n"
-            f"Pieces: {player.piece_colour.name.title() if player.piece_colour else 'Unassigned'}\n"
-            f"Score: {player.scoring_marker.score}\n"
-            f"Trains: {player.remaining_train_pieces}\n"
-            f"Claimed routes: {claimed_count}\n"
-            f"Destination tickets: {ticket_count}\n"
-            f"Turn action: {action}"
+        self.turn_player_text.set(
+            f"{player.name}  |  {player.piece_colour.name.title() if player.piece_colour else 'Unassigned'}"
+        )
+        self.turn_meta_text.set(
+            f"Score {player.scoring_marker.score}    Trains {player.remaining_train_pieces}    "
+            f"Tickets {len(player.destination_tickets)}"
         )
 
     def _refresh_train_market(self) -> None:
@@ -267,22 +324,23 @@ class MainWindow:
                 enabled=can_draw_train_cards,
             )
 
-    def _refresh_route_options(self) -> None:
-        for child in self.route_options_frame.winfo_children():
-            child.destroy()
+    def _refresh_route_summary(self) -> None:
+        route = self._selected_route()
+        if route is None:
+            self.selected_route_text.set("No route selected")
+            self.selected_route_meta_text.set("Click a route on the map to inspect it.")
+            self.selected_route_status_text.set("")
+            return
 
-        for index, route in enumerate(self.game.board.routes):
-            claimed = f" - claimed by {route.claimed_by.name}" if route.claimed_by else ""
-            text = (
-                f"{route.city_a.name} to {route.city_b.name} "
-                f"({route.length}, {route.colour_requirement.name}){claimed}"
-            )
-            ttk.Radiobutton(
-                self.route_options_frame,
-                text=text,
-                variable=self.selected_route_index,
-                value=index,
-            ).pack(anchor=tk.W, pady=1)
+        route_colour = route.colour_requirement.name.title()
+        self.selected_route_text.set(f"{route.city_a.name} -> {route.city_b.name}")
+        self.selected_route_meta_text.set(f"Length {route.length}    Colour {route_colour}")
+        if route.claimed_by is not None:
+            self.selected_route_status_text.set(f"Claimed by {route.claimed_by.name}")
+            return
+
+        _, colour_note = self._derive_claim_colour()
+        self.selected_route_status_text.set(colour_note)
 
     def _refresh_card_options(self) -> None:
         for child in self.hand_cards_frame.winfo_children():
@@ -294,37 +352,62 @@ class MainWindow:
             self.card_vars.append(var)
             self._create_hand_card(self.hand_cards_frame, index, card, var)
 
+        chosen_cards = self._selected_hand_cards()
+        card_labels = ", ".join(self._card_label(card) for card in chosen_cards)
+        self.claim_cards_text.set(
+            f"Cards selected: {len(chosen_cards)}"
+            + (f"\n{card_labels}" if card_labels else "\nClick cards below to build a claim.")
+        )
+        derived_colour, colour_note = self._derive_claim_colour()
+        if derived_colour is None:
+            self.claim_colour_text.set("Claim colour: unresolved")
+        else:
+            self.claim_colour_text.set(f"Claim colour: {derived_colour.name.title()}")
+        self.selected_route_status_text.set(colour_note)
         self._update_hand_scrollregion()
 
     def _refresh_ticket_options(self) -> None:
-        for child in self.pending_tickets_frame.winfo_children():
+        for child in self.ticket_cards_frame.winfo_children():
             child.destroy()
 
-        self.ticket_vars = []
         pending = self._pending_destination_tickets()
         if pending:
             minimum_keep = 2 if self.game.phase == GamePhase.SETUP else 1
-            ttk.Label(
-                self.pending_tickets_frame,
-                text=f"Select at least {minimum_keep} ticket(s) to keep.",
-            ).pack(anchor=tk.W)
-            for ticket in pending:
-                default_selected = True if self.game.phase != GamePhase.SETUP else len(self.ticket_vars) < minimum_keep
-                var = tk.BooleanVar(value=default_selected)
-                self.ticket_vars.append(var)
-                ttk.Checkbutton(
-                    self.pending_tickets_frame,
-                    text=self._ticket_label(ticket),
-                    variable=var,
-                ).pack(anchor=tk.W)
+            if len(pending) != self.pending_ticket_count:
+                default_count = len(pending) if self.game.phase != GamePhase.SETUP else min(minimum_keep, len(pending))
+                self.selected_pending_ticket_indices = set(range(default_count))
+            else:
+                self.selected_pending_ticket_indices = {
+                    index for index in self.selected_pending_ticket_indices if index < len(pending)
+                }
+            self.pending_ticket_count = len(pending)
+            self.ticket_hint_text.set(f"Select at least {minimum_keep} ticket(s) to keep.")
+            for index, ticket in enumerate(pending):
+                self._create_ticket_card(
+                    self.ticket_cards_frame,
+                    index,
+                    ticket,
+                    selected=index in self.selected_pending_ticket_indices,
+                    selectable=True,
+                )
         else:
+            self.selected_pending_ticket_indices.clear()
+            self.pending_ticket_count = 0
             tickets = self._current_player().destination_tickets
             if tickets:
-                ttk.Label(self.pending_tickets_frame, text="Kept tickets").pack(anchor=tk.W)
-                for ticket in tickets:
-                    ttk.Label(self.pending_tickets_frame, text=self._ticket_label(ticket)).pack(anchor=tk.W)
+                self.ticket_hint_text.set("Kept tickets")
+                for index, ticket in enumerate(tickets):
+                    self._create_ticket_card(
+                        self.ticket_cards_frame,
+                        index,
+                        ticket,
+                        selected=False,
+                        selectable=False,
+                    )
             else:
-                ttk.Label(self.pending_tickets_frame, text="No destination tickets kept yet.").pack(anchor=tk.W)
+                self.ticket_hint_text.set("No destination tickets kept yet.")
+
+        self._update_ticket_scrollregion()
 
     def _refresh_buttons(self) -> None:
         turn = self.game.current_turn
@@ -332,8 +415,18 @@ class MainWindow:
         can_take_action = turn is not None and turn.action_taken == TurnActionType.NONE
         can_confirm = pending
         in_setup = self.game.phase == GamePhase.SETUP
+        route = self._selected_route()
+        derived_colour, _ = self._derive_claim_colour()
+        selected_cards = self._selected_hand_cards()
 
-        self.claim_button.configure(state=tk.NORMAL if can_take_action and not in_setup else tk.DISABLED)
+        can_claim = (
+            can_take_action
+            and not in_setup
+            and route is not None
+            and derived_colour is not None
+            and bool(selected_cards)
+        )
+        self.claim_button.configure(state=tk.NORMAL if can_claim else tk.DISABLED)
         self.draw_tickets_button.configure(
             state=tk.NORMAL
             if not in_setup and self.game.can_draw_destination_tickets(self._current_player())
@@ -351,6 +444,13 @@ class MainWindow:
         )
         self.end_turn_button.configure(state=tk.NORMAL if can_end_turn else tk.DISABLED)
         self.blind_draw_button.configure(state=tk.NORMAL if self._can_draw_train_cards() else tk.DISABLED)
+
+    def _refresh_history(self) -> None:
+        self.history_listbox.delete(0, tk.END)
+        for entry in self.turn_history[-20:]:
+            self.history_listbox.insert(tk.END, entry)
+        if self.turn_history:
+            self.history_listbox.yview_moveto(1.0)
 
     def _create_hand_card(
         self,
@@ -476,6 +576,69 @@ class MainWindow:
             for widget in (card_frame, number_label, name_label, action_label):
                 widget.bind("<Button-1>", lambda _event, idx=index: self._draw_face_up_train_card(idx))
 
+    def _create_ticket_card(
+        self,
+        parent: ttk.Frame,
+        index: int,
+        ticket: DestinationTicketCard,
+        *,
+        selected: bool,
+        selectable: bool,
+    ) -> None:
+        fill = "#f8f1df" if selectable else "#efe7d7"
+        border = SELECTED_ROUTE_OUTLINE if selected else "#8e7c63"
+        thickness = 2 if selected else 1
+        card_frame = tk.Frame(
+            parent,
+            bg=fill,
+            bd=2,
+            relief=tk.SOLID,
+            highlightbackground=border,
+            highlightcolor=border,
+            highlightthickness=thickness,
+            cursor="hand2" if selectable else "arrow",
+            padx=10,
+            pady=10,
+            width=150,
+            height=120,
+        )
+        card_frame.grid(row=0, column=index, sticky="ns", padx=5, pady=4)
+        card_frame.grid_propagate(False)
+        parent.columnconfigure(index, weight=0)
+
+        header_label = tk.Label(
+            card_frame,
+            text=f"{ticket.points} pts",
+            bg=fill,
+            fg="#5e4a32",
+            font=("Segoe UI", 9, "bold"),
+            anchor="w",
+        )
+        header_label.pack(fill=tk.X)
+        route_label = tk.Label(
+            card_frame,
+            text=f"{ticket.from_city.name}\nto\n{ticket.to_city.name}",
+            bg=fill,
+            fg="#2b2118",
+            font=("Segoe UI", 10, "bold"),
+            justify=tk.CENTER,
+            wraplength=120,
+            height=4,
+        )
+        route_label.pack(fill=tk.BOTH, expand=True, pady=(4, 2))
+        state_label = tk.Label(
+            card_frame,
+            text="Selected" if selected else ("Click to keep" if selectable else "Kept"),
+            bg=fill,
+            fg="#6b5a42",
+            font=("Segoe UI", 8),
+        )
+        state_label.pack(fill=tk.X)
+
+        if selectable:
+            for widget in (card_frame, header_label, route_label, state_label):
+                widget.bind("<Button-1>", lambda _event, idx=index: self._toggle_pending_ticket(idx))
+
     def _toggle_hand_card(self, index: int) -> None:
         if index >= len(self.card_vars):
             return
@@ -484,6 +647,15 @@ class MainWindow:
         else:
             self.selected_hand_indices.add(index)
         self._refresh_card_options()
+        self._refresh_buttons()
+
+    def _toggle_pending_ticket(self, index: int) -> None:
+        if index in self.selected_pending_ticket_indices:
+            self.selected_pending_ticket_indices.remove(index)
+        else:
+            self.selected_pending_ticket_indices.add(index)
+        self._refresh_ticket_options()
+        self._refresh_buttons()
 
     def _on_hand_cards_configure(self, _event: tk.Event) -> None:
         self._update_hand_scrollregion()
@@ -493,6 +665,16 @@ class MainWindow:
 
     def _update_hand_scrollregion(self) -> None:
         self.hand_canvas.configure(scrollregion=self.hand_canvas.bbox("all"))
+
+    def _on_ticket_cards_configure(self, _event: tk.Event) -> None:
+        self._update_ticket_scrollregion()
+
+    def _on_ticket_canvas_configure(self, event: tk.Event) -> None:
+        content_width = self.ticket_cards_frame.winfo_reqwidth()
+        self.ticket_canvas.itemconfigure(self.ticket_window_id, width=max(event.width, content_width))
+
+    def _update_ticket_scrollregion(self) -> None:
+        self.ticket_canvas.configure(scrollregion=self.ticket_canvas.bbox("all"))
 
     def _draw_board(self) -> None:
         if not hasattr(self, "canvas"):
@@ -558,6 +740,8 @@ class MainWindow:
 
         if closest_distance <= 24:
             self.selected_route_index.set(closest_index)
+            self._refresh_route_summary()
+            self._refresh_buttons()
             self._draw_board()
 
     def _draw_route_segments(
@@ -626,15 +810,25 @@ class MainWindow:
 
     def _claim_route(self) -> None:
         player = self._current_player()
-        route = self.game.board.routes[self.selected_route_index.get()]
-        chosen_cards = [
-            card for card, var in zip(player.hand, self.card_vars, strict=False) if var.get()
-        ]
-        chosen_colour = CardColour[self.selected_colour.get()]
+        route = self._selected_route()
+        if route is None:
+            messagebox.showwarning("Route not claimed", "Select a route on the map first.")
+            return
+
+        chosen_cards = self._selected_hand_cards()
+        chosen_colour, _ = self._derive_claim_colour()
+        if chosen_colour is None:
+            messagebox.showwarning(
+                "Route not claimed",
+                "Select cards that resolve to one claim colour before claiming the route.",
+            )
+            return
 
         if self.game.claim_route(player, route, chosen_cards, chosen_colour):
             self.selected_hand_indices.clear()
-            self.status_text.set(f"{player.name} claimed {route.city_a.name} to {route.city_b.name}.")
+            message = f"{player.name} claimed {route.city_a.name} to {route.city_b.name}."
+            self.status_text.set(message)
+            self._record_history(message)
             self._refresh_all()
             return
 
@@ -649,32 +843,41 @@ class MainWindow:
             messagebox.showinfo("No tickets drawn", "Destination tickets cannot be drawn right now.")
             return
 
-        self.status_text.set(f"Drew {len(drawn)} destination tickets. Choose which ones to keep.")
+        message = f"{self._current_player().name} drew {len(drawn)} destination ticket(s). Choose which to keep."
+        self.status_text.set(message)
+        self._record_history(message)
         self._refresh_all()
 
     def _confirm_destination_tickets(self) -> None:
         player = self._current_player()
         drawn = self._pending_destination_tickets()
-        kept = [ticket for ticket, var in zip(drawn, self.ticket_vars, strict=False) if var.get()]
+        kept = [ticket for index, ticket in enumerate(drawn) if index in self.selected_pending_ticket_indices]
 
         try:
             if self.game.phase == GamePhase.SETUP:
                 current_player_name = player.name
                 self.game.confirm_initial_destination_ticket_choice(player, kept)
                 if self.game.phase == GamePhase.SETUP:
-                    self.status_text.set(
+                    message = (
                         f"{current_player_name} finished setup. "
                         f"{self._current_player().name} must choose starting tickets."
                     )
+                    self.status_text.set(message)
+                    self._record_history(f"{current_player_name} kept starting tickets.")
                 else:
-                    self.status_text.set(f"Setup complete. {self._current_player().name}'s turn.")
+                    message = f"Setup complete. {self._current_player().name}'s turn."
+                    self.status_text.set(message)
+                    self._record_history("Setup complete.")
             else:
                 self.game.confirm_destination_ticket_choice(player, drawn, kept)
-                self.status_text.set(f"{player.name} kept {len(kept)} destination ticket(s).")
+                message = f"{player.name} kept {len(kept)} destination ticket(s)."
+                self.status_text.set(message)
+                self._record_history(message)
         except ValueError as error:
             messagebox.showwarning("Tickets not kept", str(error))
             return
 
+        self.selected_pending_ticket_indices.clear()
         self._refresh_all()
 
     def _end_turn(self) -> None:
@@ -685,7 +888,9 @@ class MainWindow:
             return
 
         self.selected_hand_indices.clear()
-        self.status_text.set(self._turn_summary_message(summary))
+        message = self._turn_summary_message(summary)
+        self.status_text.set(message)
+        self._record_history(message)
         self._refresh_all()
 
     def _draw_blind_train_card(self) -> None:
@@ -709,15 +914,19 @@ class MainWindow:
         self.selected_hand_indices.clear()
         summary = self.game.last_turn_summary
         if summary is not None:
-            self.status_text.set(
+            message = (
                 f"{previous_player_name} drew {drawn_label}. {self._turn_summary_message(summary)}"
             )
+            self.status_text.set(message)
+            self._record_history(message)
         else:
             remaining_draws = max(0, 2 - self.game.current_turn.drawn_train_cards_count)
-            self.status_text.set(
+            message = (
                 f"{previous_player_name} drew {drawn_label}. "
                 f"{remaining_draws} train card draw(s) remaining this turn."
             )
+            self.status_text.set(message)
+            self._record_history(message)
         self._refresh_all()
 
     def _current_player(self) -> Player:
@@ -747,6 +956,59 @@ class MainWindow:
             return f"Final round begins. {next_player.name}'s turn."
 
         return f"{next_player.name}'s turn."
+
+    def _selected_route(self):
+        if not self.game.board.routes:
+            return None
+        index = self.selected_route_index.get()
+        if index < 0 or index >= len(self.game.board.routes):
+            return None
+        return self.game.board.routes[index]
+
+    def _selected_hand_cards(self) -> list[TrainCarCard]:
+        player = self._current_player()
+        selected_cards: list[TrainCarCard] = []
+        for index in sorted(self.selected_hand_indices):
+            if 0 <= index < len(player.hand):
+                selected_cards.append(player.hand[index])
+        return selected_cards
+
+    def _derive_claim_colour(self) -> tuple[CardColour | None, str]:
+        route = self._selected_route()
+        if route is None:
+            return None, "Choose a route on the map."
+
+        if route.claimed_by is not None:
+            return None, f"{route.city_a.name} to {route.city_b.name} is already taken."
+
+        selected_cards = self._selected_hand_cards()
+        if route.colour_requirement != CardColourOrGray.GRAY:
+            route_colour = CardColour[route.colour_requirement.name]
+            if not selected_cards:
+                return route_colour, f"Pick {route.length} {route_colour.name.title()} card(s) to claim this route."
+
+            invalid_cards = [
+                card for card in selected_cards if card.colour not in {route_colour, CardColour.LOCOMOTIVE}
+            ]
+            if invalid_cards:
+                return route_colour, f"Only {route_colour.name.title()} and locomotives work for this route."
+
+            return route_colour, f"Ready to claim with {len(selected_cards)} selected card(s)."
+
+        non_locomotives = {
+            card.colour for card in selected_cards if card.colour != CardColour.LOCOMOTIVE
+        }
+        if not selected_cards:
+            return None, "Gray route: choose cards to determine the claim colour."
+        if len(non_locomotives) == 1:
+            derived_colour = next(iter(non_locomotives))
+            return derived_colour, f"Gray route will use {derived_colour.name.title()}."
+        if len(non_locomotives) > 1:
+            return None, "Gray route cards must all match one colour, with locomotives as wilds."
+        return None, "Add at least one non-locomotive card to resolve a gray route colour."
+
+    def _record_history(self, message: str) -> None:
+        self.turn_history.append(message)
 
     def _card_label(self, card: TrainCarCard) -> str:
         return "Locomotive" if card.colour == CardColour.LOCOMOTIVE else card.colour.name.title()

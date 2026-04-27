@@ -328,6 +328,7 @@ class MainWindow:
         can_end_turn = (
             not pending
             and not in_setup
+            and self.game.phase != GamePhase.FINISHED
             and (
                 turn is None
                 or turn.action_taken != TurnActionType.DRAW_TRAIN_CARD
@@ -519,12 +520,13 @@ class MainWindow:
         self._refresh_all()
 
     def _end_turn(self) -> None:
-        if self._pending_destination_tickets():
-            messagebox.showwarning("Finish ticket choice", "Choose which destination tickets to keep first.")
+        try:
+            summary = self.game.end_turn()
+        except ValueError as error:
+            messagebox.showwarning("Turn not ended", str(error))
             return
 
-        self.game.advance_turn()
-        self.status_text.set(f"{self._current_player().name}'s turn.")
+        self.status_text.set(self._turn_summary_message(summary))
         self._refresh_all()
 
     def _draw_blind_train_card(self) -> None:
@@ -545,9 +547,11 @@ class MainWindow:
             return
 
         drawn_label = self._card_label(card)
-        current_player_name = self._current_player().name
-        if current_player_name != previous_player_name:
-            self.status_text.set(f"{previous_player_name} drew {drawn_label}. {current_player_name}'s turn.")
+        summary = self.game.last_turn_summary
+        if summary is not None:
+            self.status_text.set(
+                f"{previous_player_name} drew {drawn_label}. {self._turn_summary_message(summary)}"
+            )
         else:
             remaining_draws = max(0, 2 - self.game.current_turn.drawn_train_cards_count)
             self.status_text.set(
@@ -568,6 +572,21 @@ class MainWindow:
         if self.game.phase != GamePhase.IN_PROGRESS or self.game.current_turn is None:
             return False
         return self.game.current_turn.can_draw_train_car_cards()
+
+    def _turn_summary_message(self, summary: dict[str, object]) -> str:
+        if bool(summary.get("game_finished")):
+            winner = summary.get("winner")
+            winner_name = winner.name if isinstance(winner, Player) else "Unknown player"
+            return f"Game over. {winner_name} wins."
+
+        next_player = summary.get("next_player")
+        if not isinstance(next_player, Player):
+            return "Turn ended."
+
+        if bool(summary.get("final_round_started")):
+            return f"Final round begins. {next_player.name}'s turn."
+
+        return f"{next_player.name}'s turn."
 
     def _card_label(self, card: TrainCarCard) -> str:
         return "Locomotive" if card.colour == CardColour.LOCOMOTIVE else card.colour.name.title()

@@ -36,6 +36,8 @@ class Game:
     train_car_deck: TrainCarDeck = field(default_factory=TrainCarDeck)
     initial_destination_ticket_draw_count: int = 3
     initial_destination_ticket_minimum_keep: int = 2
+    winner: Player | None = None
+    last_turn_summary: dict[str, object] | None = None
 
     def claim_route(
         self,
@@ -173,6 +175,57 @@ class Game:
         self.phase = GamePhase.FINAL_ROUND
         self.final_round_turns_remaining = len(self.players)
 
+    def end_turn(self) -> dict[str, object]:
+        if self.current_turn is None:
+            raise ValueError("Cannot end a turn when no current turn exists.")
+
+        if self.current_turn.has_pending_destination_ticket_selection():
+            raise ValueError("Destination ticket selection must be completed before ending the turn.")
+
+        if self.phase == GamePhase.SETUP:
+            raise ValueError("Cannot end turns manually during setup.")
+
+        if self.phase == GamePhase.FINISHED:
+            raise ValueError("The game is already finished.")
+
+        finished_player = self.current_turn.current_player
+        was_in_final_round = self.phase == GamePhase.FINAL_ROUND
+        final_round_started = False
+
+        if self.phase == GamePhase.IN_PROGRESS and self.check_end_game_trigger():
+            self.start_final_round(finished_player)
+            final_round_started = True
+
+        if was_in_final_round:
+            if self.final_round_turns_remaining > 0:
+                self.final_round_turns_remaining -= 1
+
+            if self.final_round_turns_remaining <= 0:
+                self.calculate_final_scores()
+                self.winner = self.determine_winner()
+                self.phase = GamePhase.FINISHED
+                self.current_turn = None
+                self.last_turn_summary = {
+                    "finished_player": finished_player,
+                    "next_player": None,
+                    "final_round_started": False,
+                    "game_finished": True,
+                    "winner": self.winner,
+                }
+                return dict(self.last_turn_summary)
+
+        self.current_player_index = (self.current_player_index + 1) % len(self.players)
+        next_player = self.players[self.current_player_index]
+        self.current_turn = Turn(current_player=next_player)
+        self.last_turn_summary = {
+            "finished_player": finished_player,
+            "next_player": next_player,
+            "final_round_started": final_round_started,
+            "game_finished": False,
+            "winner": None,
+        }
+        return dict(self.last_turn_summary)
+
     def advance_turn(self) -> None:
         if self.phase == GamePhase.FINAL_ROUND and self.final_round_turns_remaining > 0:
             self.final_round_turns_remaining -= 1
@@ -208,6 +261,8 @@ class Game:
 
         if not self.current_turn.can_draw_train_car_cards():
             return None
+
+        self.last_turn_summary = None
 
         if face_up_index is None:
             card = self.train_car_deck.draw_blind()
@@ -246,6 +301,6 @@ class Game:
         )
 
         if should_end_turn:
-            self.advance_turn()
+            self.end_turn()
 
         return card

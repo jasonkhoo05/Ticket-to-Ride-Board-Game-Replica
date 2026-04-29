@@ -23,44 +23,92 @@ class DemoGameSetup:
 class DemoGameFactory:
     def create(self) -> DemoGameSetup:
         board_layout = BoardLayout(
-            width=850,
-            height=520,
+            width=1200,
+            height=760,
             city_positions={
-                "London": (130, 130),
-                "Oxford": (320, 220),
-                "Bristol": (130, 360),
-                "Bath": (320, 420),
-                "Cardiff": (520, 340),
-                "Swansea": (720, 230),
+                "Regents park": (280, 90),
+                "King's Cross": (520, 80),
+                "Baker Street": (265, 185),
+                "Hyde Park": (120, 250),
+                "British Museum": (515, 220),
+                "The Charterhouse": (760, 170),
+                "St Paul's": (845, 280),
+                "Brick Lane": (1010, 220),
+                "Tower of London": (1125, 330),
+                "Globe Theatre": (930, 410),
+                "Elephant & Castle": (710, 560),
+                "Waterloo": (545, 505),
+                "Big Ben": (400, 470),
+                "Buckingham Palace": (220, 430),
+                "Trafalgar Square": (340, 335),
+                "Covent Garden": (470, 315),
+                "Piccadilly Circus": (305, 385),
             },
         )
 
-        cities = {
-            name: City(name)
-            for name in board_layout.city_positions
-        }
+        cities = {name: City(name) for name in board_layout.city_positions}
         routes = [
-            Route(3, CardColourOrGray.BLUE, cities["London"], cities["Oxford"]),
-            Route(2, CardColourOrGray.RED, cities["Oxford"], cities["Bath"]),
-            Route(4, CardColourOrGray.GRAY, cities["Bristol"], cities["Cardiff"]),
-            Route(3, CardColourOrGray.GREEN, cities["Cardiff"], cities["Swansea"]),
+            Route(2, CardColourOrGray.BLUE, cities["Regents park"], cities["Baker Street"]),
+            Route(3, CardColourOrGray.GREEN, cities["Regents park"], cities["King's Cross"]),
+            Route(3, CardColourOrGray.YELLOW, cities["Regents park"], cities["British Museum"]),
+            Route(4, CardColourOrGray.BLACK, cities["Baker Street"], cities["Hyde Park"]),
+            Route(4, CardColourOrGray.GRAY, cities["Baker Street"], cities["Piccadilly Circus"]),
+            Route(4, CardColourOrGray.ORANGE, cities["Baker Street"], cities["British Museum"]),
+            Route(2, CardColourOrGray.BLACK, cities["King's Cross"], cities["British Museum"]),
+            Route(3, CardColourOrGray.PINK, cities["King's Cross"], cities["The Charterhouse"]),
+            Route(1, CardColourOrGray.GRAY, cities["British Museum"], cities["Covent Garden"]),
+            Route(4, CardColourOrGray.BLUE, cities["British Museum"], cities["The Charterhouse"]),
+            Route(1, CardColourOrGray.BLACK, cities["The Charterhouse"], cities["St Paul's"]),
+            Route(3, CardColourOrGray.GREEN, cities["The Charterhouse"], cities["Brick Lane"]),
+            Route(3, CardColourOrGray.ORANGE, cities["Brick Lane"], cities["St Paul's"]),
+            Route(3, CardColourOrGray.BLUE, cities["Brick Lane"], cities["Tower of London"]),
+            Route(1, CardColourOrGray.GRAY, cities["St Paul's"], cities["Globe Theatre"]),
+            Route(3, CardColourOrGray.YELLOW, cities["St Paul's"], cities["Tower of London"]),
+            Route(3, CardColourOrGray.GRAY, cities["Globe Theatre"], cities["Tower of London"]),
+            Route(2, CardColourOrGray.PINK, cities["Globe Theatre"], cities["Waterloo"]),
+            Route(2, CardColourOrGray.GREEN, cities["Globe Theatre"], cities["Elephant & Castle"]),
+            Route(2, CardColourOrGray.ORANGE, cities["Elephant & Castle"], cities["Waterloo"]),
+            Route(3, CardColourOrGray.YELLOW, cities["Elephant & Castle"], cities["Big Ben"]),
+            Route(3, CardColourOrGray.BLACK, cities["Elephant & Castle"], cities["Tower of London"]),
+            Route(1, CardColourOrGray.BLUE, cities["Waterloo"], cities["Big Ben"]),
+            Route(2, CardColourOrGray.GRAY, cities["Waterloo"], cities["Trafalgar Square"]),
+            Route(1, CardColourOrGray.GRAY, cities["Big Ben"], cities["Trafalgar Square"]),
+            Route(2, CardColourOrGray.GREEN, cities["Big Ben"], cities["Buckingham Palace"]),
+            Route(1, CardColourOrGray.YELLOW, cities["Buckingham Palace"], cities["Hyde Park"]),
+            Route(2, CardColourOrGray.GRAY, cities["Buckingham Palace"], cities["Trafalgar Square"]),
+            Route(2, CardColourOrGray.PINK, cities["Buckingham Palace"], cities["Piccadilly Circus"]),
+            Route(1, CardColourOrGray.ORANGE, cities["Piccadilly Circus"], cities["Trafalgar Square"]),
+            Route(1, CardColourOrGray.GREEN, cities["Piccadilly Circus"], cities["Covent Garden"]),
+            Route(2, CardColourOrGray.GRAY, cities["Piccadilly Circus"], cities["Hyde Park"]),
+            Route(1, CardColourOrGray.BLACK, cities["Covent Garden"], cities["Trafalgar Square"]),
+            Route(3, CardColourOrGray.GRAY, cities["Covent Garden"], cities["St Paul's"]),
         ]
 
         player = Player(name="Jason", piece_colour=CardColour.BLUE)
-        other_player = Player(name="Ian", piece_colour=CardColour.RED)
+        other_player = Player(name="Ian", piece_colour=CardColour.BLACK)
 
         tickets = DestinationTicketDeck(
             cards=[
-                DestinationTicketCard(cities["London"], cities["Bath"], 5),
-                DestinationTicketCard(cities["Bristol"], cities["Swansea"], 7),
-                DestinationTicketCard(cities["Oxford"], cities["Cardiff"], 4),
-                DestinationTicketCard(cities["London"], cities["Cardiff"], 8),
-                DestinationTicketCard(cities["Bath"], cities["Swansea"], 6),
-                DestinationTicketCard(cities["London"], cities["Swansea"], 9),
-                DestinationTicketCard(cities["Bristol"], cities["Bath"], 3),
-                DestinationTicketCard(cities["Oxford"], cities["Swansea"], 6),
-                DestinationTicketCard(cities["London"], cities["Bristol"], 4),
-                DestinationTicketCard(cities["Cardiff"], cities["Bath"], 3),
+                DestinationTicketCard(cities["Regents park"], cities["Tower of London"], 6),
+                DestinationTicketCard(cities["King's Cross"], cities["Elephant & Castle"], 5),
+                DestinationTicketCard(cities["Baker Street"], cities["Brick Lane"], 4),
+                DestinationTicketCard(cities["Hyde Park"], cities["St Paul's"], 4),
+                DestinationTicketCard(cities["British Museum"], cities["Big Ben"], 3),
+                DestinationTicketCard(cities["The Charterhouse"], cities["Waterloo"], 4),
+                DestinationTicketCard(cities["St Paul's"], cities["Buckingham Palace"], 5),
+                DestinationTicketCard(cities["Brick Lane"], cities["Piccadilly Circus"], 6),
+                DestinationTicketCard(cities["Tower of London"], cities["Hyde Park"], 7),
+                DestinationTicketCard(cities["Globe Theatre"], cities["Regents park"], 5),
+                DestinationTicketCard(cities["Elephant & Castle"], cities["King's Cross"], 5),
+                DestinationTicketCard(cities["Waterloo"], cities["Baker Street"], 4),
+                DestinationTicketCard(cities["Big Ben"], cities["The Charterhouse"], 5),
+                DestinationTicketCard(cities["Buckingham Palace"], cities["Brick Lane"], 6),
+                DestinationTicketCard(cities["Trafalgar Square"], cities["Tower of London"], 4),
+                DestinationTicketCard(cities["Covent Garden"], cities["Hyde Park"], 3),
+                DestinationTicketCard(cities["Piccadilly Circus"], cities["St Paul's"], 4),
+                DestinationTicketCard(cities["Regents park"], cities["Globe Theatre"], 5),
+                DestinationTicketCard(cities["British Museum"], cities["Elephant & Castle"], 4),
+                DestinationTicketCard(cities["King's Cross"], cities["Buckingham Palace"], 5),
             ]
         )
         tickets.shuffle()

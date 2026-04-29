@@ -16,13 +16,11 @@ from game.models.player import Player
 
 ROUTE_COLOURS = {
     CardColourOrGray.BLUE: "#2f80ed",
-    CardColourOrGray.RED: "#d64545",
     CardColourOrGray.GREEN: "#3a9d5d",
     CardColourOrGray.YELLOW: "#c79617",
     CardColourOrGray.BLACK: "#2d2d2d",
-    CardColourOrGray.WHITE: "#d8d8d8",
     CardColourOrGray.ORANGE: "#df7f2a",
-    CardColourOrGray.PURPLE: "#c85ca8",
+    CardColourOrGray.PINK: "#c85ca8",
     CardColourOrGray.GRAY: "#858585",
 }
 
@@ -40,7 +38,7 @@ TRAIN_CARD_COLOURS = {
     CardColour.BLACK: ("#d8d8d8", "#2d2d2d", "#111111"),
     CardColour.WHITE: ("#ffffff", "#b8b8b8", "#3b3126"),
     CardColour.ORANGE: ("#ffe6d1", "#df7f2a", "#6b3c12"),
-    CardColour.PURPLE: ("#f1dcff", "#9b59b6", "#432252"),
+    CardColour.PINK: ("#f1dcff", "#9b59b6", "#432252"),
     CardColour.LOCOMOTIVE: ("#fff4d8", "#d4af37", "#5f4b10"),
 }
 
@@ -160,7 +158,7 @@ class MainWindow:
         self.history_scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
         self.history_listbox.configure(yscrollcommand=self.history_scrollbar.set)
 
-        self.train_cards_section = ttk.LabelFrame(self.sidebar_content, text="Train Car Cards", padding=12)
+        self.train_cards_section = ttk.LabelFrame(self.sidebar_content, text="Transportation Cards", padding=12)
         self.train_cards_section.pack(fill=tk.X, pady=(0, 12))
         ttk.Label(self.train_cards_section, textvariable=self.train_market_text, justify=tk.LEFT).pack(anchor=tk.W)
         self.blind_draw_button = ttk.Button(
@@ -301,7 +299,7 @@ class MainWindow:
             f"{player.name}  |  {player.piece_colour.name.title() if player.piece_colour else 'Unassigned'}"
         )
         self.turn_meta_text.set(
-            f"Score {player.scoring_marker.score}    Trains {player.remaining_train_pieces}    "
+            f"Score {player.scoring_marker.score}    Buses {player.remaining_train_pieces}    "
             f"Tickets {len(player.destination_tickets)}"
         )
 

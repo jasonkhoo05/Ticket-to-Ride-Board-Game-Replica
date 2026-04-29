@@ -25,21 +25,19 @@ class TrainCarDeck:
         cards: list[TrainCarCard] = []
 
         regular_colours = [
-            CardColour.RED,
             CardColour.BLUE,
             CardColour.GREEN,
             CardColour.YELLOW,
             CardColour.BLACK,
-            CardColour.WHITE,
             CardColour.ORANGE,
-            CardColour.PURPLE,
+            CardColour.PINK,
         ]
 
         for colour in regular_colours:
-            for _ in range(12):
+            for _ in range(6):
                 cards.append(TrainCarCard(colour=colour))
 
-        for _ in range(14):
+        for _ in range(8):
             cards.append(LocomotiveCard())
 
         return cards

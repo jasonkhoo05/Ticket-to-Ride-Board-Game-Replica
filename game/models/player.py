@@ -23,7 +23,7 @@ class Player:
     claimed_routes: list["Route"] = field(default_factory=list)
     scoring_marker: ScoringMarker = field(default_factory=ScoringMarker)
     destination_tickets: list[DestinationTicketCard] = field(default_factory=list)
-    remaining_train_pieces: int = 45
+    remaining_train_pieces: int = 17
 
     def has_enough_matching_cards(
         self,

@@ -234,8 +234,8 @@ class DemoGameFactory:
             piccadilly_circus_hyde_park_gray2,
         ]
 
-        player = Player(name="Jason", piece_colour=Colour.BLUE)
-        other_player = Player(name="Ian", piece_colour=Colour.BLACK)
+        player = Player(name="Player 1", piece_colour=Colour.BLUE)
+        other_player = Player(name="Player 2", piece_colour=Colour.BLACK)
 
         tickets = DestinationTicketDeck(
             cards=[

@@ -1,4 +1,4 @@
-"""Board model."""
+"""Board model for storing cities and routes."""
 
 from __future__ import annotations
 
@@ -13,10 +13,29 @@ if TYPE_CHECKING:
 
 @dataclass(slots=True)
 class Board:
+    """
+    Represents the game board in Ticket to Ride.
+
+    The board stores all cities and routes used in the game. It also provides
+    helper methods for checking which routes are claimed by a player and whether
+    two cities are connected through that player's claimed routes.
+    """
     cities: list["City"] = field(default_factory=list)
     routes: list["Route"] = field(default_factory=list)
 
     def get_routes_claimed_by(self, player: "Player") -> list["Route"]:
+        """
+        Return all routes claimed by the given player.
+
+        This method filters the board's route list and returns only the routes
+        whose claimed_by value matches the given player.
+
+        Args:
+            player (Player): The player whose claimed routes are being searched.
+
+        Returns:
+            list[Route]: The routes claimed by the player.
+        """
         return [route for route in self.routes if route.claimed_by == player]
     
 
@@ -26,6 +45,24 @@ class Board:
         from_city: "City",
         to_city: "City",
     ) -> bool:
+        """
+        Check whether two cities are connected by a player's claimed routes.
+
+        This method builds an adjacency map using only the routes claimed by the
+        given player. It then searches through the player's route network to see
+        whether there is a continuous path from the starting city to the target
+        city. This is mainly used when checking whether a destination ticket has
+        been completed during final scoring.
+
+        Args:
+            player (Player): The player whose claimed routes are checked.
+            from_city (City): The starting city.
+            to_city (City): The target city.
+
+        Returns:
+            bool: True if the player has connected the two cities, otherwise
+            False.
+        """
         if from_city == to_city:
             return True
 

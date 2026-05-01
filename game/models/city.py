@@ -1,4 +1,4 @@
-"""City model."""
+"""City model used as route endpoints on the game board."""
 
 from __future__ import annotations
 

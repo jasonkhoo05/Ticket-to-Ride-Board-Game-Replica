@@ -23,6 +23,15 @@ def main() -> None:
         print_result(f"player {index} starts with 17 bus pieces", player.remaining_train_pieces == 17)
 
     first_player = game.players[0]
+    too_few_tickets = list(game.current_turn.pending_destination_tickets[:1])
+    try:
+        game.confirm_initial_destination_ticket_choice(first_player, too_few_tickets)
+        kept_too_few = True
+    except ValueError:
+        kept_too_few = False
+    print_result("setup rejects keeping fewer than two tickets", kept_too_few is False)
+    print_result("setup remains on first player after invalid ticket choice", game.current_player_index == 0)
+
     first_selection = list(game.current_turn.pending_destination_tickets[:2])
     game.confirm_initial_destination_ticket_choice(first_player, first_selection)
     print_result("setup advances to second player", game.current_player_index == 1)

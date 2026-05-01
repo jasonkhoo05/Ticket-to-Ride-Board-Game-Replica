@@ -4,7 +4,7 @@ from game.models.player import Player
 from game.models.turn import Turn
 from game.cards.locomotive_card import LocomotiveCard
 from game.cards.train_car_card import TrainCarCard
-from game.enums import CardColour
+from game.enums import Colour
 
 
 #Use py -m game.tests.manual_test_draw_train_car_card to test
@@ -137,11 +137,11 @@ def test_replacement_locomotive_cannot_be_taken_as_second_draw():
 
     # Prepare face-up cards manually so the first card is a normal train card.
     game.train_car_deck.face_up_cards = [
-        TrainCarCard(colour=CardColour.RED),
-        TrainCarCard(colour=CardColour.BLUE),
-        TrainCarCard(colour=CardColour.GREEN),
-        TrainCarCard(colour=CardColour.YELLOW),
-        TrainCarCard(colour=CardColour.BLACK),
+        TrainCarCard(colour=Colour.RED),
+        TrainCarCard(colour=Colour.BLUE),
+        TrainCarCard(colour=Colour.GREEN),
+        TrainCarCard(colour=Colour.YELLOW),
+        TrainCarCard(colour=Colour.BLACK),
     ]
 
     # Force the replacement card for the first face-up draw to be a locomotive.

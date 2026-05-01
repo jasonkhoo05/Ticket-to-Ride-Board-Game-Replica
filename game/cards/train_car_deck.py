@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from game.cards.locomotive_card import LocomotiveCard
 from game.cards.train_car_card import TrainCarCard
-from game.enums import CardColour
+from game.enums import Colour
 
 
 @dataclass(slots=True)
@@ -25,12 +25,12 @@ class TrainCarDeck:
         cards: list[TrainCarCard] = []
 
         regular_colours = [
-            CardColour.BLUE,
-            CardColour.GREEN,
-            CardColour.YELLOW,
-            CardColour.BLACK,
-            CardColour.ORANGE,
-            CardColour.PINK,
+            Colour.BLUE,
+            Colour.GREEN,
+            Colour.YELLOW,
+            Colour.BLACK,
+            Colour.ORANGE,
+            Colour.PINK,
         ]
 
         for colour in regular_colours:

@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.cards.destination_ticket_deck import DestinationTicketDeck
-from game.enums import CardColour, CardColourOrGray, GamePhase
+from game.enums import Colour, GamePhase
 from game.models.city import City
 from game.models.game import Game
 from game.models.player import Player
@@ -50,13 +50,13 @@ class DemoGameFactory:
 
         hyde_park_buckingham_yellow = Route(
             1,
-            CardColourOrGray.YELLOW,
+            Colour.YELLOW,
             cities["Buckingham Palace"],
             cities["Hyde Park"],
         )
         hyde_park_buckingham_orange = Route(
             1,
-            CardColourOrGray.ORANGE,
+            Colour.ORANGE,
             cities["Buckingham Palace"],
             cities["Hyde Park"],
         )
@@ -67,14 +67,14 @@ class DemoGameFactory:
         
         piccadilly_circus_hyde_park_gray1 = Route(
             2, 
-            CardColourOrGray.GRAY,
+            Colour.GRAY,
             cities["Piccadilly Circus"],
             cities["Hyde Park"],
         )
 
         piccadilly_circus_hyde_park_gray2 = Route(
             2, 
-            CardColourOrGray.GRAY,
+            Colour.GRAY,
             cities["Piccadilly Circus"],
             cities["Hyde Park"],
         )
@@ -85,14 +85,14 @@ class DemoGameFactory:
 
         piccadilly_circus_trafalgar_square_orange = Route(
             1,
-            CardColourOrGray.ORANGE,
+            Colour.ORANGE,
             cities["Piccadilly Circus"],
             cities["Trafalgar Square"],
         )
 
         piccadilly_circus_trafalgar_square_blue = Route(
             1,
-            CardColourOrGray.BLUE,
+            Colour.BLUE,
             cities["Piccadilly Circus"],
             cities["Trafalgar Square"],
         )
@@ -103,14 +103,14 @@ class DemoGameFactory:
 
         trafalgar_square_covent_garden_black = Route(
             1,
-            CardColourOrGray.BLACK,
+            Colour.BLACK,
             cities["Trafalgar Square"],
             cities["Covent Garden"],
         )
 
         trafalgar_square_covent_garden_pink = Route(
             1,
-            CardColourOrGray.PINK,
+            Colour.PINK,
             cities["Trafalgar Square"],
             cities["Covent Garden"],
         )
@@ -121,14 +121,14 @@ class DemoGameFactory:
 
         piccadilly_circus_covent_garden_green = Route(
             1,
-            CardColourOrGray.GREEN,
+            Colour.GREEN,
             cities["Piccadilly Circus"],
             cities["Covent Garden"],
         )
 
         piccadilly_circus_covent_garden_yellow = Route(
             1,
-            CardColourOrGray.YELLOW,
+            Colour.YELLOW,
             cities["Piccadilly Circus"],
             cities["Covent Garden"],
         )
@@ -138,14 +138,14 @@ class DemoGameFactory:
 
         covent_garden_st_pauls_gray1 = Route(
             3,
-            CardColourOrGray.GRAY,
+            Colour.GRAY,
             cities["Covent Garden"],
             cities["St Paul's"],
         )
 
         covent_garden_st_pauls_gray2 = Route(
             3,
-            CardColourOrGray.GRAY,
+            Colour.GRAY,
             cities["Covent Garden"],
             cities["St Paul's"],
         )
@@ -155,14 +155,14 @@ class DemoGameFactory:
 
         covent_garden_british_museum_gray1 = Route(
             1,
-            CardColourOrGray.GRAY,
+            Colour.GRAY,
             cities["Covent Garden"],
             cities["British Museum"],
         )
 
         covent_garden_british_museum_gray2 = Route(
             1,
-            CardColourOrGray.GRAY,
+            Colour.GRAY,
             cities["Covent Garden"],
             cities["British Museum"],
         )
@@ -172,14 +172,14 @@ class DemoGameFactory:
 
         st_pauls_globe_theatre_gray1 = Route(
             1,
-            CardColourOrGray.GRAY,
+            Colour.GRAY,
             cities["St Paul's"],
             cities["Globe Theatre"],
         )
 
         st_pauls_globe_theatre_gray2 = Route(
             1,
-            CardColourOrGray.GRAY,
+            Colour.GRAY,
             cities["St Paul's"],
             cities["Globe Theatre"],
         )
@@ -189,39 +189,39 @@ class DemoGameFactory:
 
 
         routes = [
-            Route(2, CardColourOrGray.BLUE, cities["Regents park"], cities["Baker Street"]),
-            Route(3, CardColourOrGray.GREEN, cities["Regents park"], cities["King's Cross"]),
-            Route(3, CardColourOrGray.YELLOW, cities["Regents park"], cities["British Museum"]),
-            Route(4, CardColourOrGray.BLACK, cities["Baker Street"], cities["Hyde Park"]),
-            Route(4, CardColourOrGray.GRAY, cities["Baker Street"], cities["Piccadilly Circus"]),
-            Route(4, CardColourOrGray.ORANGE, cities["Baker Street"], cities["British Museum"]),
-            Route(2, CardColourOrGray.BLACK, cities["King's Cross"], cities["British Museum"]),
-            Route(3, CardColourOrGray.PINK, cities["King's Cross"], cities["The Charterhouse"]),
+            Route(2, Colour.BLUE, cities["Regents park"], cities["Baker Street"]),
+            Route(3, Colour.GREEN, cities["Regents park"], cities["King's Cross"]),
+            Route(3, Colour.YELLOW, cities["Regents park"], cities["British Museum"]),
+            Route(4, Colour.BLACK, cities["Baker Street"], cities["Hyde Park"]),
+            Route(4, Colour.GRAY, cities["Baker Street"], cities["Piccadilly Circus"]),
+            Route(4, Colour.ORANGE, cities["Baker Street"], cities["British Museum"]),
+            Route(2, Colour.BLACK, cities["King's Cross"], cities["British Museum"]),
+            Route(3, Colour.PINK, cities["King's Cross"], cities["The Charterhouse"]),
             covent_garden_british_museum_gray1,
             covent_garden_british_museum_gray2,
-            Route(4, CardColourOrGray.BLUE, cities["British Museum"], cities["The Charterhouse"]),
-            Route(2, CardColourOrGray.GRAY, cities["British Museum"], cities["Piccadilly Circus"]),
-            Route(1, CardColourOrGray.BLACK, cities["The Charterhouse"], cities["St Paul's"]),
-            Route(3, CardColourOrGray.GREEN, cities["The Charterhouse"], cities["Brick Lane"]),
-            Route(3, CardColourOrGray.ORANGE, cities["Brick Lane"], cities["St Paul's"]),
-            Route(3, CardColourOrGray.BLUE, cities["Brick Lane"], cities["Tower of London"]),
+            Route(4, Colour.BLUE, cities["British Museum"], cities["The Charterhouse"]),
+            Route(2, Colour.GRAY, cities["British Museum"], cities["Piccadilly Circus"]),
+            Route(1, Colour.BLACK, cities["The Charterhouse"], cities["St Paul's"]),
+            Route(3, Colour.GREEN, cities["The Charterhouse"], cities["Brick Lane"]),
+            Route(3, Colour.ORANGE, cities["Brick Lane"], cities["St Paul's"]),
+            Route(3, Colour.BLUE, cities["Brick Lane"], cities["Tower of London"]),
             st_pauls_globe_theatre_gray1,
             st_pauls_globe_theatre_gray2,
-            Route(3, CardColourOrGray.YELLOW, cities["St Paul's"], cities["Tower of London"]),
-            Route(3, CardColourOrGray.GRAY, cities["Globe Theatre"], cities["Tower of London"]),
-            Route(2, CardColourOrGray.PINK, cities["Globe Theatre"], cities["Waterloo"]),
-            Route(2, CardColourOrGray.GREEN, cities["Globe Theatre"], cities["Elephant & Castle"]),
-            Route(2, CardColourOrGray.ORANGE, cities["Elephant & Castle"], cities["Waterloo"]),
-            Route(3, CardColourOrGray.YELLOW, cities["Elephant & Castle"], cities["Big Ben"]),
-            Route(3, CardColourOrGray.BLACK, cities["Elephant & Castle"], cities["Tower of London"]),
-            Route(1, CardColourOrGray.BLUE, cities["Waterloo"], cities["Big Ben"]),
-            Route(2, CardColourOrGray.GRAY, cities["Waterloo"], cities["Trafalgar Square"]),
-            Route(1, CardColourOrGray.GRAY, cities["Big Ben"], cities["Trafalgar Square"]),
-            Route(2, CardColourOrGray.GREEN, cities["Big Ben"], cities["Buckingham Palace"]),
+            Route(3, Colour.YELLOW, cities["St Paul's"], cities["Tower of London"]),
+            Route(3, Colour.GRAY, cities["Globe Theatre"], cities["Tower of London"]),
+            Route(2, Colour.PINK, cities["Globe Theatre"], cities["Waterloo"]),
+            Route(2, Colour.GREEN, cities["Globe Theatre"], cities["Elephant & Castle"]),
+            Route(2, Colour.ORANGE, cities["Elephant & Castle"], cities["Waterloo"]),
+            Route(3, Colour.YELLOW, cities["Elephant & Castle"], cities["Big Ben"]),
+            Route(3, Colour.BLACK, cities["Elephant & Castle"], cities["Tower of London"]),
+            Route(1, Colour.BLUE, cities["Waterloo"], cities["Big Ben"]),
+            Route(2, Colour.GRAY, cities["Waterloo"], cities["Trafalgar Square"]),
+            Route(1, Colour.GRAY, cities["Big Ben"], cities["Trafalgar Square"]),
+            Route(2, Colour.GREEN, cities["Big Ben"], cities["Buckingham Palace"]),
             hyde_park_buckingham_yellow,
             hyde_park_buckingham_orange,
-            Route(2, CardColourOrGray.GRAY, cities["Buckingham Palace"], cities["Trafalgar Square"]),
-            Route(2, CardColourOrGray.PINK, cities["Buckingham Palace"], cities["Piccadilly Circus"]),
+            Route(2, Colour.GRAY, cities["Buckingham Palace"], cities["Trafalgar Square"]),
+            Route(2, Colour.PINK, cities["Buckingham Palace"], cities["Piccadilly Circus"]),
             piccadilly_circus_trafalgar_square_orange,
             piccadilly_circus_trafalgar_square_blue,
             piccadilly_circus_covent_garden_green,
@@ -234,8 +234,8 @@ class DemoGameFactory:
             piccadilly_circus_hyde_park_gray2,
         ]
 
-        player = Player(name="Jason", piece_colour=CardColour.BLUE)
-        other_player = Player(name="Ian", piece_colour=CardColour.BLACK)
+        player = Player(name="Jason", piece_colour=Colour.BLUE)
+        other_player = Player(name="Ian", piece_colour=Colour.BLACK)
 
         tickets = DestinationTicketDeck(
             cards=[

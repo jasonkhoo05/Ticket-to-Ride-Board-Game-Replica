@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from game.enums import CardColour
+from game.enums import Colour
 
 if TYPE_CHECKING:
     from game.cards.train_car_card import TrainCarCard
@@ -20,7 +20,7 @@ class RouteClaimValidator:
         player: "Player",
         route: "Route",
         chosen_cards: list["TrainCarCard"],
-        chosen_colour: CardColour,
+        chosen_colour: Colour,
         game: "Game",
     ) -> bool:
         turn = game.current_turn
@@ -44,7 +44,7 @@ class RouteClaimValidator:
         player: "Player",
         route: "Route",
         chosen_cards: list["TrainCarCard"],
-        chosen_colour: CardColour,
+        chosen_colour: Colour,
     ) -> bool:
         return player.has_enough_matching_cards(route, chosen_cards, chosen_colour)
 

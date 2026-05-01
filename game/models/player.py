@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 from game.cards.card import Card
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.cards.train_car_card import TrainCarCard
-from game.enums import CardColour
+from game.enums import Colour
 from game.models.scoring_marker import ScoringMarker
 
 if TYPE_CHECKING:    
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 @dataclass(slots=True)
 class Player:
     name: str
-    piece_colour: CardColour | None = None
+    piece_colour: Colour | None = None
     hand: list[TrainCarCard] = field(default_factory=list)
     claimed_routes: list["Route"] = field(default_factory=list)
     scoring_marker: ScoringMarker = field(default_factory=ScoringMarker)
@@ -29,14 +29,14 @@ class Player:
         self,
         route: "Route",
         chosen_cards: list[TrainCarCard],
-        chosen_colour: "CardColour",
+        chosen_colour: "Colour",
     ) -> bool:
         if len(chosen_cards) != route.length:
             return False
 
         # A player must choose a real colour family to claim a route.
         # Locomotives support that chosen colour, but are not themselves the chosen colour.
-        if chosen_colour == CardColour.LOCOMOTIVE:
+        if chosen_colour == Colour.LOCOMOTIVE:
             return False
 
         if not route.accepts_colour(chosen_colour):
@@ -52,7 +52,7 @@ class Player:
         # Every selected card must either match the chosen colour
         # or be a locomotive wildcard.
         for card in chosen_cards:
-            if not (card.matches(chosen_colour) or card.matches(CardColour.LOCOMOTIVE)):
+            if not (card.matches(chosen_colour) or card.matches(Colour.LOCOMOTIVE)):
                 return False
 
         return True

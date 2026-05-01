@@ -10,18 +10,18 @@ from tkinter import messagebox, ttk
 from game import config
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.cards.train_car_card import TrainCarCard
-from game.enums import CardColour, CardColourOrGray, GamePhase, TurnActionType
+from game.enums import Colour, GamePhase, TurnActionType
 from game.factories.demo_game_factory import DemoGameFactory
 from game.models.player import Player
 
 ROUTE_COLOURS = {
-    CardColourOrGray.BLUE: "#2f80ed",
-    CardColourOrGray.GREEN: "#3a9d5d",
-    CardColourOrGray.YELLOW: "#c79617",
-    CardColourOrGray.BLACK: "#2d2d2d",
-    CardColourOrGray.ORANGE: "#df7f2a",
-    CardColourOrGray.PINK: "#c85ca8",
-    CardColourOrGray.GRAY: "#858585",
+    Colour.BLUE: "#2f80ed",
+    Colour.GREEN: "#3a9d5d",
+    Colour.YELLOW: "#c79617",
+    Colour.BLACK: "#2d2d2d",
+    Colour.ORANGE: "#df7f2a",
+    Colour.PINK: "#c85ca8",
+    Colour.GRAY: "#858585",
 }
 
 BOARD_BACKGROUND = "#efe6d3"
@@ -31,15 +31,15 @@ CITY_LABEL_COLOUR = "#2b2118"
 ROUTE_OUTLINE = "#4a3b2b"
 SELECTED_ROUTE_OUTLINE = "#d4af37"
 TRAIN_CARD_COLOURS = {
-    CardColour.BLUE: ("#d9ebff", "#2f80ed", "#12355b"),
-    CardColour.RED: ("#ffe0e0", "#d64545", "#5e1d1d"),
-    CardColour.GREEN: ("#def5e5", "#3a9d5d", "#1f4f30"),
-    CardColour.YELLOW: ("#fff1bf", "#c79617", "#5c460d"),
-    CardColour.BLACK: ("#d8d8d8", "#2d2d2d", "#111111"),
-    CardColour.WHITE: ("#ffffff", "#b8b8b8", "#3b3126"),
-    CardColour.ORANGE: ("#ffe6d1", "#df7f2a", "#6b3c12"),
-    CardColour.PINK: ("#f1dcff", "#9b59b6", "#432252"),
-    CardColour.LOCOMOTIVE: ("#fff4d8", "#d4af37", "#5f4b10"),
+    Colour.BLUE: ("#d9ebff", "#2f80ed", "#12355b"),
+    Colour.RED: ("#ffe0e0", "#d64545", "#5e1d1d"),
+    Colour.GREEN: ("#def5e5", "#3a9d5d", "#1f4f30"),
+    Colour.YELLOW: ("#fff1bf", "#c79617", "#5c460d"),
+    Colour.BLACK: ("#d8d8d8", "#2d2d2d", "#111111"),
+    Colour.WHITE: ("#ffffff", "#b8b8b8", "#3b3126"),
+    Colour.ORANGE: ("#ffe6d1", "#df7f2a", "#6b3c12"),
+    Colour.PINK: ("#f1dcff", "#9b59b6", "#432252"),
+    Colour.LOCOMOTIVE: ("#fff4d8", "#d4af37", "#5f4b10"),
 }
 
 
@@ -980,7 +980,7 @@ class MainWindow:
                 selected_cards.append(player.hand[index])
         return selected_cards
 
-    def _derive_claim_colour(self) -> tuple[CardColour | None, str]:
+    def _derive_claim_colour(self) -> tuple[Colour | None, str]:
         route = self._selected_route()
         if route is None:
             return None, "Choose a route on the map."
@@ -989,13 +989,13 @@ class MainWindow:
             return None, f"{route.city_a.name} to {route.city_b.name} is already taken."
 
         selected_cards = self._selected_hand_cards()
-        if route.colour_requirement != CardColourOrGray.GRAY:
-            route_colour = CardColour[route.colour_requirement.name]
+        if route.colour_requirement != Colour.GRAY:
+            route_colour = Colour[route.colour_requirement.name]
             if not selected_cards:
                 return route_colour, f"Pick {route.length} {route_colour.name.title()} card(s) to claim this route."
 
             invalid_cards = [
-                card for card in selected_cards if card.colour not in {route_colour, CardColour.LOCOMOTIVE}
+                card for card in selected_cards if card.colour not in {route_colour, Colour.LOCOMOTIVE}
             ]
             if invalid_cards:
                 return route_colour, f"Only {route_colour.name.title()} and locomotives work for this route."
@@ -1003,7 +1003,7 @@ class MainWindow:
             return route_colour, f"Ready to claim with {len(selected_cards)} selected card(s)."
 
         non_locomotives = {
-            card.colour for card in selected_cards if card.colour != CardColour.LOCOMOTIVE
+            card.colour for card in selected_cards if card.colour != Colour.LOCOMOTIVE
         }
         if not selected_cards:
             return None, "Gray route: choose cards to determine the claim colour."
@@ -1018,7 +1018,7 @@ class MainWindow:
         self.turn_history.append(message)
 
     def _card_label(self, card: TrainCarCard) -> str:
-        return "Locomotive" if card.colour == CardColour.LOCOMOTIVE else card.colour.name.title()
+        return "Locomotive" if card.colour == Colour.LOCOMOTIVE else card.colour.name.title()
 
     def _ticket_label(self, ticket: DestinationTicketCard) -> str:
         return f"{ticket.from_city.name} to {ticket.to_city.name} ({ticket.points} pts)"

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.cards.destination_ticket_deck import DestinationTicketDeck
-from game.enums import CardColour, GamePhase
+from game.enums import Colour, GamePhase
 from game.models.board import Board
 from game.models.player import Player
 from game.models.route import Route
@@ -44,7 +44,7 @@ class Game:
         player: Player,
         route: Route,
         chosen_cards: list["TrainCarCard"],
-        chosen_colour: CardColour,
+        chosen_colour: Colour,
     ) -> bool:
         validator = RouteClaimValidator()
         if not validator.can_claim(player, route, chosen_cards, chosen_colour, self):

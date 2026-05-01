@@ -1,6 +1,6 @@
 from game.cards.locomotive_card import LocomotiveCard
 from game.cards.train_car_card import TrainCarCard
-from game.enums import CardColour, CardColourOrGray, TurnActionType
+from game.enums import Colour, TurnActionType
 from game.models.city import City
 from game.models.game import Game
 from game.models.player import Player
@@ -19,13 +19,13 @@ def main() -> None:
 
     route = Route(
         length=3,
-        colour_requirement=CardColourOrGray.BLUE,
+        colour_requirement=Colour.BLUE,
         city_a=City("London"),
         city_b=City("Oxford"),
     )
 
-    blue1 = TrainCarCard(CardColour.BLUE)
-    blue2 = TrainCarCard(CardColour.BLUE)
+    blue1 = TrainCarCard(Colour.BLUE)
+    blue2 = TrainCarCard(Colour.BLUE)
     loco = LocomotiveCard()
 
     player.hand.extend([blue1, blue2, loco])
@@ -37,7 +37,7 @@ def main() -> None:
         player=player,
         route=route,
         chosen_cards=[blue1, blue2, loco],
-        chosen_colour=CardColour.BLUE,
+        chosen_colour=Colour.BLUE,
     )
 
     print_result("claim_route returned True", result is True)

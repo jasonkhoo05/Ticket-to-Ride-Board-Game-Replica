@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from game.enums import CardColour, CardColourOrGray
+from game.enums import Colour
 
 if TYPE_CHECKING:
     from game.models.city import City
@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 @dataclass(slots=True)
 class Route:
     length: int
-    colour_requirement: CardColourOrGray
+    colour_requirement: Colour
     city_a: "City"
     city_b: "City"
     claimed_by: "Player | None" = None
@@ -25,8 +25,8 @@ class Route:
     def is_available(self) -> bool:
         return self.claimed_by is None
 
-    def accepts_colour(self, chosen_colour: CardColour) -> bool:
-        if self.colour_requirement == CardColourOrGray.GRAY:
+    def accepts_colour(self, chosen_colour: Colour) -> bool:
+        if self.colour_requirement == Colour.GRAY:
             return True
         return self.colour_requirement.name == chosen_colour.name
 

@@ -5,12 +5,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from game.cards.card import Card
-from game.enums import CardColour
+from game.enums import Colour
 
 
 @dataclass(slots=True)
 class TrainCarCard(Card):
-    colour: CardColour
+    colour: Colour
 
-    def matches(self, colour: CardColour) -> bool:
+    def matches(self, colour: Colour) -> bool:
         return self.colour == colour

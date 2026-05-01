@@ -306,6 +306,110 @@ def test_tied_longest_path_bonus():
     print("Player 2 tied bonus applied test:", player2.scoring_marker.score == 10)
 
 
+def test_tie_break_by_completed_destination_tickets():
+    city_a = City("A")
+    city_b = City("B")
+    city_c = City("C")
+    city_d = City("D")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    player1.scoring_marker.score = 20
+    player2.scoring_marker.score = 20
+
+    route_ab = Route(
+        length=2,
+        colour_requirement=Colour.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+
+    board = Board(
+        cities=[city_a, city_b, city_c, city_d],
+        routes=[route_ab],
+    )
+
+    player1.destination_tickets.append(
+        DestinationTicketCard(from_city=city_a, to_city=city_b, points=5)
+    )
+
+    player2.destination_tickets.append(
+        DestinationTicketCard(from_city=city_c, to_city=city_d, points=5)
+    )
+
+    game = Game(
+        players=[player1, player2],
+        board=board,
+        current_player_index=0,
+    )
+
+    winner = game.determine_winner()
+    print("Completed destination ticket tie-break test:", winner == player1)
+
+
+def test_tie_break_by_longest_path_bonus():
+    city_a = City("A")
+    city_b = City("B")
+    city_c = City("C")
+    city_d = City("D")
+    city_e = City("E")
+    city_f = City("F")
+
+    player1 = Player(name="Player 1")
+    player2 = Player(name="Player 2")
+
+    player1.scoring_marker.score = 30
+    player2.scoring_marker.score = 30
+
+    route_ab = Route(
+        length=2,
+        colour_requirement=Colour.GRAY,
+        city_a=city_a,
+        city_b=city_b,
+        claimed_by=player1,
+    )
+
+    route_cd = Route(
+        length=2,
+        colour_requirement=Colour.GRAY,
+        city_a=city_c,
+        city_b=city_d,
+        claimed_by=player2,
+    )
+
+    route_de = Route(
+        length=3,
+        colour_requirement=Colour.GRAY,
+        city_a=city_d,
+        city_b=city_e,
+        claimed_by=player2,
+    )
+
+    board = Board(
+        cities=[city_a, city_b, city_c, city_d, city_e, city_f],
+        routes=[route_ab, route_cd, route_de],
+    )
+
+    player1.destination_tickets.append(
+        DestinationTicketCard(from_city=city_a, to_city=city_b, points=5)
+    )
+
+    player2.destination_tickets.append(
+        DestinationTicketCard(from_city=city_c, to_city=city_e, points=5)
+    )
+
+    game = Game(
+        players=[player1, player2],
+        board=board,
+        current_player_index=0,
+    )
+
+    winner = game.determine_winner()
+    print("Longest path tie-break winner test:", winner == player2)
+
+
 def main():
     """
     Run all manual end-game and final scoring smoke tests.
@@ -334,6 +438,11 @@ def main():
     print("\n=== test_tied_longest_path_bonus ===")
     test_tied_longest_path_bonus()
     
+    print("\n=== test_tie_break_by_completed_destination_tickets ===")
+    test_tie_break_by_completed_destination_tickets()
+
+    print("\n=== test_tie_break_by_longest_path_bonus ===")
+    test_tie_break_by_longest_path_bonus()
 
 
 if __name__ == "__main__":

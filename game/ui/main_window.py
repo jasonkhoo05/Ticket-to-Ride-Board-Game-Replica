@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 import tkinter as tk
 import tkinter.font as tkfont
+from pathlib import Path
 from tkinter import messagebox, ttk
 
 from game import config
@@ -13,6 +14,8 @@ from game.cards.train_car_card import TrainCarCard
 from game.enums import Colour, GamePhase, TurnActionType
 from game.factories.demo_game_factory import DemoGameFactory
 from game.models.player import Player
+
+BACKGROUND_MAP_PATH = Path(__file__).resolve().parent.parent / "assets" / "backgroundmap.png"
 
 ROUTE_COLOURS = {
     Colour.BLUE: "#2f80ed",
@@ -28,7 +31,14 @@ BOARD_BACKGROUND = "#efe6d3"
 CITY_FILL = "#f8f1df"
 CITY_OUTLINE = "#3b3126"
 CITY_LABEL_COLOUR = "#2b2118"
+CITY_LABEL_BACKGROUND = "#f8f1df"
+CITY_LABEL_BACKGROUND_OUTLINE = "#8e7c63"
+CITY_LABEL_PADDING = 3.0
+CITY_RADIUS = 7.0
+ROUTE_CITY_PADDING = CITY_RADIUS + 10.0
 ROUTE_OUTLINE = "#4a3b2b"
+ROUTE_HALO = "#ffffff"
+ROUTE_HALO_WIDTH = 2.0
 SELECTED_ROUTE_OUTLINE = "#d4af37"
 TRAIN_CARD_COLOURS = {
     Colour.BLUE: ("#d9ebff", "#2f80ed", "#12355b"),
@@ -69,6 +79,7 @@ class MainWindow:
         self.turn_history: list[str] = []
         self.selected_pending_ticket_indices: set[int] = set()
         self.pending_ticket_count = 0
+        self.board_background_image = self._load_board_background_image()
 
         self._configure_styles()
         self._build_layout()
@@ -95,8 +106,8 @@ class MainWindow:
 
         content = ttk.Frame(container)
         content.pack(fill=tk.BOTH, expand=True)
-        content.columnconfigure(0, weight=7)
-        content.columnconfigure(1, weight=3)
+        content.columnconfigure(0, weight=100)
+        content.columnconfigure(1, weight=1)
         content.rowconfigure(0, weight=1)
 
         self.board_panel = self._create_panel(content, "Board", 0, 0)
@@ -683,6 +694,14 @@ class MainWindow:
         height = max(self.canvas.winfo_height(), 1)
         route_offsets = self._route_parallel_offsets()
 
+        if self.board_background_image is not None:
+            self.canvas.create_image(
+                width / 2,
+                height / 2,
+                image=self.board_background_image,
+                anchor=tk.CENTER,
+            )
+
         for index, route in enumerate(self.game.board.routes):
             x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
             x2, y2 = self.board_layout.get_scaled_city_position(route.city_b, width, height)
@@ -701,21 +720,33 @@ class MainWindow:
         for city in self.game.board.cities:
             x, y = self.board_layout.get_scaled_city_position(city, width, height)
             self.canvas.create_oval(
-                x - 7,
-                y - 7,
-                x + 7,
-                y + 7,
+                x - CITY_RADIUS,
+                y - CITY_RADIUS,
+                x + CITY_RADIUS,
+                y + CITY_RADIUS,
                 fill=CITY_FILL,
                 outline=CITY_OUTLINE,
                 width=1,
             )
-            self.canvas.create_text(
+            label = self.canvas.create_text(
                 x,
                 y + 20,
                 text=city.name,
                 fill=CITY_LABEL_COLOUR,
                 font=self.city_font,
             )
+            label_bounds = self.canvas.bbox(label)
+            if label_bounds is not None:
+                label_background = self.canvas.create_rectangle(
+                    label_bounds[0] - CITY_LABEL_PADDING,
+                    label_bounds[1] - CITY_LABEL_PADDING,
+                    label_bounds[2] + CITY_LABEL_PADDING,
+                    label_bounds[3] + CITY_LABEL_PADDING,
+                    fill=CITY_LABEL_BACKGROUND,
+                    outline=CITY_LABEL_BACKGROUND_OUTLINE,
+                    width=1,
+                )
+                self.canvas.tag_lower(label_background, label)
 
     def _handle_canvas_click(self, event: tk.Event) -> None:
         width = max(self.canvas.winfo_width(), 1)
@@ -767,7 +798,7 @@ class MainWindow:
         unit_x = dx / distance
         unit_y = dy / distance
 
-        city_padding = 14
+        city_padding = ROUTE_CITY_PADDING
         start_x = x1 + unit_x * city_padding
         start_y = y1 + unit_y * city_padding
         end_x = x2 - unit_x * city_padding
@@ -788,6 +819,7 @@ class MainWindow:
         end_x += perpendicular_x * parallel_offset
         end_y += perpendicular_y * parallel_offset
         segment_half_width = 5.0
+        halo_half_width = segment_half_width + ROUTE_HALO_WIDTH
         outline = SELECTED_ROUTE_OUTLINE if is_selected else ROUTE_OUTLINE
         outline_width = 2 if is_selected else 1
 
@@ -808,6 +840,22 @@ class MainWindow:
                 segment_start_x - perpendicular_x * segment_half_width,
                 segment_start_y - perpendicular_y * segment_half_width,
             ]
+            halo_points = [
+                segment_start_x + perpendicular_x * halo_half_width,
+                segment_start_y + perpendicular_y * halo_half_width,
+                segment_end_x + perpendicular_x * halo_half_width,
+                segment_end_y + perpendicular_y * halo_half_width,
+                segment_end_x - perpendicular_x * halo_half_width,
+                segment_end_y - perpendicular_y * halo_half_width,
+                segment_start_x - perpendicular_x * halo_half_width,
+                segment_start_y - perpendicular_y * halo_half_width,
+            ]
+            self.canvas.create_polygon(
+                halo_points,
+                fill=ROUTE_HALO,
+                outline=ROUTE_HALO,
+                width=1,
+            )
             self.canvas.create_polygon(
                 points,
                 fill=fill_colour,
@@ -1067,9 +1115,15 @@ class MainWindow:
             if parallel_index is None:
                 continue
 
-            offsets[id(route)] = -9.0 if index < parallel_index else 9.0
+            parallel_offset = 5.0 + (ROUTE_HALO_WIDTH / 2.0)
+            offsets[id(route)] = -parallel_offset if index < parallel_index else parallel_offset
 
         return offsets
+
+    def _load_board_background_image(self) -> tk.PhotoImage | None:
+        if not BACKGROUND_MAP_PATH.exists():
+            return None
+        return tk.PhotoImage(file=str(BACKGROUND_MAP_PATH))
 
     def run(self) -> None:
         self.root.mainloop()

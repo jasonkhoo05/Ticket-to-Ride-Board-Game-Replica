@@ -180,6 +180,23 @@ class ScoreCalculator:
         return route_score + destination_ticket_score
 
     def determine_winner(self, players: list["Player"], board: "Board") -> "Player":
+        """
+        Determine the winner from the list of players.
+
+        The player with the highest current score wins. If more than one player
+        has the same highest score, the official tie-break rules are applied.
+
+        Args:
+            players (list[Player]): The players being compared.
+            board (Board): The board used to check completed destination tickets
+            and longest path results.
+
+        Returns:
+            Player: The winning player.
+
+        Raises:
+            ValueError: If no players are provided.
+        """
         if not players:
             raise ValueError("Cannot determine winner without players.")
 
@@ -197,11 +214,29 @@ class ScoreCalculator:
         return self.apply_tie_break_rules(tied_players, board, players)
 
     def apply_tie_break_rules(
-    self,
-    tied_players: list["Player"],
-    board: "Board",
-    all_players: list["Player"],
+        self,
+        tied_players: list["Player"],
+        board: "Board",
+        all_players: list["Player"],
     ) -> "Player":
+        """
+        Apply tie-break rules to players with the same highest score.
+
+        The first tie-break compares how many destination tickets each tied
+        player completed. If players are still tied, the method checks whether
+        any of them received the longest continuous path bonus. If the official
+        tie-break rules still cannot separate the players, the first remaining
+        tied player is returned as a deterministic fallback.
+
+        Args:
+            tied_players (list[Player]): The players still tied after score comparison.
+            board (Board): The board used to check completed destination tickets.
+            all_players (list[Player]): All players in the game, used to calculate
+            the longest path bonus winners.
+
+        Returns:
+            Player: The player selected as the winner after applying tie-break rules.
+        """
         # Tie-break 1: completed destination tickets
         highest_completed_ticket_count = max(
             self._count_completed_destination_tickets(player, board)
@@ -243,6 +278,19 @@ class ScoreCalculator:
     player: "Player",
     board: "Board",
     ) -> int:
+        """
+        Count how many destination tickets a player has completed.
+
+        A destination ticket is completed when the ticket's two cities are
+        connected through the player's claimed routes.
+
+        Args:
+            player (Player): The player whose tickets are being checked.
+            board (Board): The board used to check city connectivity.
+
+        Returns:
+            int: The number of completed destination tickets.
+        """
         completed_count = 0
 
         for ticket in player.destination_tickets:

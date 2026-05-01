@@ -89,6 +89,7 @@ class Game:
 
         route.claim_by(player)
         player.remove_cards(chosen_cards)
+        self.train_car_deck.discard(list(chosen_cards))
         player.use_train_pieces(route.length)
         player.add_claimed_route(route)
 

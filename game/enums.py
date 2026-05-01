@@ -16,20 +16,7 @@ class TurnActionType(Enum):
     DRAW_DESTINATION_TICKETS = auto()
     CLAIM_ROUTE = auto()
 
-
-class CardColour(Enum):
-    RED = auto()
-    BLUE = auto()
-    GREEN = auto()
-    YELLOW = auto()
-    BLACK = auto()
-    WHITE = auto()
-    ORANGE = auto()
-    PINK = auto()
-    LOCOMOTIVE = auto()
-
-
-class CardColourOrGray(Enum):
+class Colour(Enum):
     RED = auto()
     BLUE = auto()
     GREEN = auto()
@@ -39,3 +26,4 @@ class CardColourOrGray(Enum):
     ORANGE = auto()
     PINK = auto()
     GRAY = auto()
+    LOCOMOTIVE = auto()

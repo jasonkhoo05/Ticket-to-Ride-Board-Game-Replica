@@ -384,8 +384,18 @@ class Game:
         score_calculator = ScoreCalculator()
         return score_calculator.determine_winner(self.players, self.board)
     
-    def draw_train_car_card(self, player: Player, face_up_index: int | None = None) -> TrainCarCard | None:
+    def draw_train_car_card(
+        self,
+        player: Player,
+        face_up_index: int | None = None,
+    ) -> TrainCarCard | None:
         """Draw a train car card for the current player.
+
+        A player may draw blindly from the deck or choose one of the face-up cards.
+        If a face-up locomotive is drawn, the player's train card draw action ends
+        immediately. A face-up locomotive cannot be taken as the second train card
+        draw, but a locomotive drawn blindly does not stop the player from taking a
+        second card.
 
         Args:
             player (Player): The player drawing a train car card.
@@ -407,12 +417,15 @@ class Game:
             card = self.train_car_deck.draw_blind()
             drew_face_up_locomotive = False
         else:
-            # If the player already drew one card this turn, and the replacement face-up card
-            # is a locomotive, it cannot be taken as the second draw.
+            if face_up_index < 0 or face_up_index >= len(self.train_car_deck.face_up_cards):
+                return None
+
+            selected_card = self.train_car_deck.face_up_cards[face_up_index]
+
+            # A face-up locomotive cannot be taken as the second train card draw.
             if (
                 self.current_turn.drawn_train_cards_count == 1
-                and self.current_turn.replacement_face_up_locomotive_blocked
-                and isinstance(self.train_car_deck.face_up_cards[face_up_index], LocomotiveCard)
+                and isinstance(selected_card, LocomotiveCard)
             ):
                 return None
 
@@ -426,13 +439,6 @@ class Game:
 
         if drew_face_up_locomotive:
             self.current_turn.face_up_locomotive_drawn = True
-        else:
-            if (
-                face_up_index is not None
-                and self.current_turn.drawn_train_cards_count == 1
-                and isinstance(self.train_car_deck.face_up_cards[face_up_index], LocomotiveCard)
-            ):
-                self.current_turn.replacement_face_up_locomotive_blocked = True
 
         should_end_turn = (
             self.current_turn.drawn_train_cards_count == 2

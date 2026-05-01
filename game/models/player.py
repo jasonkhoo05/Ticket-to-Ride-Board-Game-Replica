@@ -17,6 +17,19 @@ if TYPE_CHECKING:
 
 @dataclass(slots=True)
 class Player:
+    """Represent a player in the Ticket to Ride game.
+
+    Attributes:
+        name (str): The player's name.
+        piece_colour (Colour | None): The colour of the player's train pieces.
+        hand (list[TrainCarCard]): The train car cards held by the player.
+        claimed_routes (list[Route]): The routes claimed by the player.
+        scoring_marker (ScoringMarker): The player's scoring marker.
+        destination_tickets (list[DestinationTicketCard]): The player's
+            destination ticket cards.
+        remaining_train_pieces (int): The number of train pieces the player
+            has remaining.
+    """
     name: str
     piece_colour: Colour | None = None
     hand: list[TrainCarCard] = field(default_factory=list)
@@ -31,6 +44,18 @@ class Player:
         chosen_cards: list[TrainCarCard],
         chosen_colour: "Colour",
     ) -> bool:
+        """Check whether the player has enough matching cards to claim a route.
+
+        Args:
+            route (Route): The route the player wants to claim.
+            chosen_cards (list[TrainCarCard]): The train car cards selected by the
+                player.
+            chosen_colour (Colour): The colour chosen to claim the route.
+
+        Returns:
+            bool: True if the player has enough valid matching cards, otherwise
+            False.
+        """
         if len(chosen_cards) != route.length:
             return False
 
@@ -58,22 +83,67 @@ class Player:
         return True
 
     def remove_cards(self, cards: list[TrainCarCard]) -> None:
+        """Remove train car cards from the player's hand.
+
+        Args:
+            cards (list[TrainCarCard]): The cards to remove from the player's hand.
+
+        Returns:
+            None.
+        """
         for card in cards:
             if card in self.hand:
                 self.hand.remove(card)
 
     def use_train_pieces(self, count: int) -> None:
+        """Use a number of the player's train pieces.
+
+        Args:
+            count (int): The number of train pieces to use.
+
+        Returns:
+            None.
+        """
         self.remaining_train_pieces -= count
 
     def add_claimed_route(self, route: "Route") -> None:
+        """Add a claimed route to the player.
+
+        Args:
+            route (Route): The route claimed by the player.
+
+        Returns:
+            None.
+        """
         self.claimed_routes.append(route)
 
     def add_destination_tickets(self, cards: list[DestinationTicketCard]) -> None:
+        """Add destination ticket cards to the player.
+
+        Args:
+            cards (list[DestinationTicketCard]): The destination ticket cards to add.
+
+        Returns:
+            None.
+        """
         self.destination_tickets.extend(cards)
 
     def draw_card_action(self, card: "Card") -> None:
+        """Add a drawn train car card to the player's hand.
+
+        Args:
+            card (Card): The card drawn by the player.
+
+        Returns:
+            None.
+        """
         if isinstance(card, TrainCarCard):
             self.hand.append(card)
 
     def get_remaining_train_pieces(self) -> int:
+        """Get the number of train pieces the player has remaining.
+
+        Returns:
+            int: The number of remaining train pieces.
+        """
         return self.remaining_train_pieces

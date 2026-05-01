@@ -25,6 +25,31 @@ if TYPE_CHECKING:
 
 @dataclass(slots=True)
 class Game:
+    """Represent the main game session and overall game state.
+
+    Attributes:
+        players (list[Player]): The players participating in the game.
+        board (Board): The game board containing cities and routes.
+        destination_ticket_deck (DestinationTicketDeck): The deck of destination
+            ticket cards.
+        current_turn (Turn | None): The current turn being played, or None if
+            no turn is active.
+        current_player_index (int): The index of the current player.
+        phase (GamePhase): The current phase of the game.
+        final_round_triggered_by (Player | None): The player who triggered the
+            final round, or None if it has not started.
+        final_round_turns_remaining (int): The number of turns remaining in the
+            final round.
+        train_car_deck (TrainCarDeck): The deck of train car cards.
+        initial_destination_ticket_draw_count (int): The number of destination
+            tickets drawn during setup.
+        initial_destination_ticket_minimum_keep (int): The minimum number of
+            destination tickets each player must keep during setup.
+        winner (Player | None): The winner of the game, or None if the game has
+            not finished.
+        last_turn_summary (dict[str, object] | None): A summary of the most
+            recently completed turn.
+    """
     players: list[Player] = field(default_factory=list)
     board: Board = field(default_factory=Board)
     destination_ticket_deck: DestinationTicketDeck = field(default_factory=DestinationTicketDeck)
@@ -46,6 +71,18 @@ class Game:
         chosen_cards: list["TrainCarCard"],
         chosen_colour: Colour,
     ) -> bool:
+        """Attempt to claim a route for a player.
+
+        Args:
+            player (Player): The player attempting to claim the route.
+            route (Route): The route being claimed.
+            chosen_cards (list[TrainCarCard]): The train car cards used to claim
+                the route.
+            chosen_colour (Colour): The colour chosen to claim the route.
+
+        Returns:
+            bool: True if the route was successfully claimed, otherwise False.
+        """
         validator = RouteClaimValidator()
         if not validator.can_claim(player, route, chosen_cards, chosen_colour, self):
             return False
@@ -64,10 +101,27 @@ class Game:
         return True
 
     def can_draw_destination_tickets(self, player: Player) -> bool:
+        """Check whether a player can draw destination tickets.
+
+        Args:
+            player (Player): The player attempting to draw destination tickets.
+
+        Returns:
+            bool: True if the player can draw destination tickets, otherwise False.
+        """
         validator = DestinationTicketDrawValidator()
         return validator.can_draw(player, self)
 
     def draw_destination_tickets(self, player: Player) -> list[DestinationTicketCard]:
+        """Draw destination tickets for the current player.
+
+        Args:
+            player (Player): The player drawing destination tickets.
+
+        Returns:
+            list[DestinationTicketCard]: The destination tickets drawn, or an empty
+                list if the player cannot draw.
+        """
         if self.current_turn is None or self.current_turn.current_player != player:
             return []
 
@@ -90,6 +144,18 @@ class Game:
         drawn: list[DestinationTicketCard],
         kept: list[DestinationTicketCard],
     ) -> None:
+        """Confirm the destination tickets a player chooses to keep.
+
+        Args:
+            player (Player): The player confirming their ticket choice.
+            drawn (list[DestinationTicketCard]): The destination tickets drawn.
+            kept (list[DestinationTicketCard]): The destination tickets the player
+                chooses to keep.
+
+        Raises:
+            ValueError: If the player is not the current player, or if the ticket
+                selection is invalid.
+        """
         if self.current_turn is None or self.current_turn.current_player != player:
             raise ValueError("Only the current player can confirm destination ticket choices.")
 
@@ -111,6 +177,11 @@ class Game:
         self.current_turn.clear_pending_destination_tickets()
 
     def begin_initial_destination_ticket_selection(self) -> None:
+        """Begin the initial destination ticket selection during setup.
+
+        Returns:
+            None.
+        """
         if not self.players:
             return
 
@@ -126,6 +197,17 @@ class Game:
         player: Player,
         kept: list[DestinationTicketCard],
     ) -> None:
+        """Confirm a player's initial destination ticket choice during setup.
+
+        Args:
+            player (Player): The setup player confirming their ticket choice.
+            kept (list[DestinationTicketCard]): The destination tickets the player
+                chooses to keep.
+
+        Raises:
+            ValueError: If the game is not in setup, the player is not the current
+                setup player, or the ticket selection is invalid.
+        """
         if self.phase != GamePhase.SETUP:
             raise ValueError("Initial destination ticket selection is only available during setup.")
 
@@ -167,15 +249,41 @@ class Game:
         self.current_turn = Turn(current_player=self.players[self.current_player_index])
 
     def check_end_game_trigger(self) -> bool:
+        """Check whether the current player has triggered the end game.
+
+        Returns:
+            bool: True if the current player has 0, 1, or 2 train pieces remaining,
+                otherwise False.
+        """
         current_player = self.players[self.current_player_index]
         return current_player.get_remaining_train_pieces() <= 2
 
     def start_final_round(self, trigger_player: Player) -> None:
+        """Start the final round of the game.
+
+        Args:
+            trigger_player (Player): The player who triggered the final round.
+
+        Returns:
+            None.
+        """
         self.final_round_triggered_by = trigger_player
         self.phase = GamePhase.FINAL_ROUND
         self.final_round_turns_remaining = len(self.players)
 
     def end_turn(self) -> dict[str, object]:
+        """End the current player's turn and advance the game state.
+
+        Returns:
+            dict[str, object]: A summary of the completed turn, including the
+                finished player, next player, final round status, game finished
+                status, and winner if the game has ended.
+
+        Raises:
+            ValueError: If there is no active turn, a destination ticket selection
+                is still pending, the game is in setup, or the game has already
+                finished.
+        """
         if self.current_turn is None:
             raise ValueError("Cannot end a turn when no current turn exists.")
 
@@ -227,6 +335,11 @@ class Game:
         return dict(self.last_turn_summary)
 
     def advance_turn(self) -> None:
+        """Advance the game to the next player's turn.
+
+        Returns:
+            None.
+        """
         if self.phase == GamePhase.FINAL_ROUND and self.final_round_turns_remaining > 0:
             self.final_round_turns_remaining -= 1
 
@@ -234,9 +347,20 @@ class Game:
         self.current_turn = Turn(current_player=self.players[self.current_player_index])
 
     def is_final_round_complete(self) -> bool:
+        """Check whether the final round is complete.
+
+        Returns:
+            bool: True if the game is in the final round and no final round turns
+                remain, otherwise False.
+        """
         return self.phase == GamePhase.FINAL_ROUND and self.final_round_turns_remaining <= 0
 
     def calculate_final_scores(self) -> None:
+        """Calculate and apply final scores for all players.
+
+        Returns:
+            None.
+        """
         from game.services.score_calculator import ScoreCalculator
 
         score_calculator = ScoreCalculator()
@@ -250,12 +374,27 @@ class Game:
             player.scoring_marker.add_points(10)
 
     def determine_winner(self) -> Player:
+        """Determine the winner of the game.
+
+        Returns:
+            Player: The player who wins the game.
+        """
         from game.services.score_calculator import ScoreCalculator
 
         score_calculator = ScoreCalculator()
         return score_calculator.determine_winner(self.players, self.board)
     
     def draw_train_car_card(self, player: Player, face_up_index: int | None = None) -> TrainCarCard | None:
+        """Draw a train car card for the current player.
+
+        Args:
+            player (Player): The player drawing a train car card.
+            face_up_index (int | None): The index of the face-up card to draw. If
+                None, the player draws blindly from the deck.
+
+        Returns:
+            TrainCarCard | None: The card drawn, or None if the draw is not allowed.
+        """
         if self.current_turn is None or self.current_turn.current_player != player:
             return None
 

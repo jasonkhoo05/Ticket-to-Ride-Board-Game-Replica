@@ -66,7 +66,22 @@ TRAIN_CARD_IMAGE_FILES = {
 
 
 class MainWindow:
+    """
+    Runs the Tkinter user interface for the game.
+
+    The window owns the demo game state, renders the board and sidebar, and
+    turns user actions such as drawing cards, claiming routes, and keeping
+    destination tickets into calls on the game model.
+    """
+
     def __init__(self) -> None:
+        """
+        Create the main window and initialise UI state.
+
+        This method builds the demo game, creates Tkinter state variables,
+        configures the window, constructs all widgets, and records the initial
+        setup message.
+        """
         self.root = tk.Tk()
         self.root.title(config.APP_TITLE)
         self.root.geometry(f"{config.WINDOW_WIDTH}x{config.WINDOW_HEIGHT}")
@@ -109,11 +124,23 @@ class MainWindow:
         self._refresh_history()
 
     def _configure_styles(self) -> None:
+        """
+        Configure reusable Tkinter fonts and style values.
+
+        The UI currently stores a bold city label font used by the board
+        renderer.
+        """
         city_font = tkfont.nametofont("TkDefaultFont").copy()
         city_font.configure(size=9, weight="bold")
         self.city_font = city_font
 
     def _build_layout(self) -> None:
+        """
+        Build the main board and sidebar widget layout.
+
+        This method creates the board canvas, action sidebar, scrollable card
+        areas, destination ticket controls, and turn control buttons.
+        """
         container = ttk.Frame(self.root, padding=16)
         container.pack(fill=tk.BOTH, expand=True)
 
@@ -286,28 +313,76 @@ class MainWindow:
         self.end_turn_button.pack(fill=tk.X)
 
     def _create_panel(self, parent: ttk.Frame, title: str, row: int, column: int) -> ttk.LabelFrame:
+        """
+        Create a labelled frame in the main content grid.
+
+        Args:
+            parent (ttk.Frame): The parent grid container.
+            title (str): The label shown on the frame.
+            row (int): The grid row for the panel.
+            column (int): The grid column for the panel.
+
+        Returns:
+            ttk.LabelFrame: The created panel frame.
+        """
         panel = ttk.LabelFrame(parent, text=title, padding=12)
         panel.grid(row=row, column=column, sticky="nsew", padx=(0, 12) if column == 0 else 0)
         return panel
 
     def _on_sidebar_content_configure(self, _event: tk.Event) -> None:
+        """
+        Update the sidebar scroll area when its content size changes.
+
+        Args:
+            _event (tk.Event): The Tkinter configure event.
+        """
         self.sidebar_canvas.configure(scrollregion=self.sidebar_canvas.bbox("all"))
 
     def _on_sidebar_canvas_configure(self, event: tk.Event) -> None:
+        """
+        Keep the sidebar content width matched to the canvas.
+
+        Args:
+            event (tk.Event): The configure event containing the canvas width.
+        """
         self.sidebar_canvas.itemconfigure(self.sidebar_window_id, width=event.width)
 
     def _bind_sidebar_mousewheel(self, _event: tk.Event) -> None:
+        """
+        Bind mousewheel scrolling while the pointer is over the sidebar.
+
+        Args:
+            _event (tk.Event): The Tkinter enter event.
+        """
         self.root.bind_all("<MouseWheel>", self._on_sidebar_mousewheel)
 
     def _unbind_sidebar_mousewheel(self, _event: tk.Event) -> None:
+        """
+        Remove sidebar mousewheel bindings when the pointer leaves.
+
+        Args:
+            _event (tk.Event): The Tkinter leave event.
+        """
         self.root.unbind_all("<MouseWheel>")
 
     def _on_sidebar_mousewheel(self, event: tk.Event) -> None:
+        """
+        Scroll the sidebar canvas in response to mousewheel input.
+
+        Args:
+            event (tk.Event): The mousewheel event containing the scroll delta.
+        """
         if self.sidebar_canvas.winfo_height() >= self.sidebar_content.winfo_reqheight():
             return
         self.sidebar_canvas.yview_scroll(int(-event.delta / 120), "units")
 
     def _refresh_all(self) -> None:
+        """
+        Refresh every dynamic UI section.
+
+        This updates player details, card markets, route summaries, ticket
+        controls, buttons, history, and the board canvas.
+        """
         self._refresh_player_summary()
         self._refresh_train_market()
         self._refresh_route_summary()
@@ -318,6 +393,12 @@ class MainWindow:
         self._draw_board()
 
     def _refresh_player_summary(self) -> None:
+        """
+        Refresh the current player's turn summary.
+
+        The summary shows player name, piece colour, score, remaining train
+        pieces, and kept destination ticket count.
+        """
         player = self._current_player()
         self.turn_player_text.set(
             f"{player.name}  |  {player.piece_colour.name.title() if player.piece_colour else 'Unassigned'}"
@@ -328,6 +409,12 @@ class MainWindow:
         )
 
     def _refresh_train_market(self) -> None:
+        """
+        Refresh the face-up train card market.
+
+        This updates deck counts, clears old market widgets, and recreates each
+        face-up train card as an interactive card when drawing is allowed.
+        """
         face_up_cards = self.game.train_car_deck.face_up_cards
         self.train_market_text.set(
             f"Draw pile: {self.game.train_car_deck.remaining_count()}\n"
@@ -347,6 +434,12 @@ class MainWindow:
             )
 
     def _refresh_route_summary(self) -> None:
+        """
+        Refresh the selected route details.
+
+        This updates the sidebar route name, length, colour, claim status, and
+        current claim hint based on the selected cards.
+        """
         route = self._selected_route()
         if route is None:
             self.selected_route_text.set("No route selected")
@@ -365,6 +458,12 @@ class MainWindow:
         self.selected_route_status_text.set(colour_note)
 
     def _refresh_card_options(self) -> None:
+        """
+        Refresh selectable hand cards for route claims.
+
+        This rebuilds the current player's hand card widgets, updates the
+        selected-card summary, and recalculates the claim colour hint.
+        """
         for child in self.hand_cards_frame.winfo_children():
             child.destroy()
 
@@ -389,6 +488,13 @@ class MainWindow:
         self._update_hand_scrollregion()
 
     def _refresh_ticket_options(self) -> None:
+        """
+        Refresh destination ticket choice and display widgets.
+
+        Pending ticket choices are shown as selectable cards. If there are no
+        pending choices, the current player's kept destination tickets are
+        displayed instead.
+        """
         for child in self.ticket_cards_frame.winfo_children():
             child.destroy()
 
@@ -432,6 +538,12 @@ class MainWindow:
         self._update_ticket_scrollregion()
 
     def _refresh_buttons(self) -> None:
+        """
+        Refresh enabled states for action buttons.
+
+        Button states are derived from game phase, current turn state, pending
+        destination tickets, selected route, and selected train cards.
+        """
         turn = self.game.current_turn
         pending = bool(self._pending_destination_tickets())
         can_take_action = turn is not None and turn.action_taken == TurnActionType.NONE
@@ -468,6 +580,12 @@ class MainWindow:
         self.blind_draw_button.configure(state=tk.NORMAL if self._can_draw_train_cards() else tk.DISABLED)
 
     def _refresh_history(self) -> None:
+        """
+        Refresh the turn history listbox.
+
+        The list displays the latest history entries and scrolls to the newest
+        entry when history exists.
+        """
         self.history_listbox.delete(0, tk.END)
         for entry in self.turn_history[-20:]:
             self.history_listbox.insert(tk.END, entry)
@@ -481,6 +599,15 @@ class MainWindow:
         card: TrainCarCard,
         selected_var: tk.BooleanVar,
     ) -> None:
+        """
+        Create a selectable train card widget for the player's hand.
+
+        Args:
+            parent (ttk.Frame): The frame that contains hand card widgets.
+            index (int): The card index in the player's hand.
+            card (TrainCarCard): The train card being rendered.
+            selected_var (tk.BooleanVar): Whether the card is selected.
+        """
         fill, border, text_colour = TRAIN_CARD_COLOURS[card.colour]
         is_selected = selected_var.get()
         card_image = self._train_card_image_for(card.colour)
@@ -538,6 +665,15 @@ class MainWindow:
         *,
         enabled: bool,
     ) -> None:
+        """
+        Create a face-up train card market widget.
+
+        Args:
+            parent (ttk.Frame): The frame that contains market card widgets.
+            index (int): The face-up market index.
+            card (TrainCarCard): The train card being rendered.
+            enabled (bool): Whether clicking the card should draw it.
+        """
         fill, border, text_colour = TRAIN_CARD_COLOURS[card.colour]
         card_image = self._train_card_image_for(card.colour)
         display_fill = fill if enabled else "#e5e1d8"
@@ -599,6 +735,16 @@ class MainWindow:
         selected: bool,
         selectable: bool,
     ) -> None:
+        """
+        Create a destination ticket card widget.
+
+        Args:
+            parent (ttk.Frame): The frame that contains ticket card widgets.
+            index (int): The ticket index in the displayed ticket list.
+            ticket (DestinationTicketCard): The destination ticket being shown.
+            selected (bool): Whether the ticket is currently selected.
+            selectable (bool): Whether clicking the ticket toggles selection.
+        """
         fill = "#f8f1df" if selectable else "#efe7d7"
         border = SELECTED_ROUTE_OUTLINE if selected else "#8e7c63"
         thickness = 2 if selected else 1
@@ -654,6 +800,12 @@ class MainWindow:
                 widget.bind("<Button-1>", lambda _event, idx=index: self._toggle_pending_ticket(idx))
 
     def _toggle_hand_card(self, index: int) -> None:
+        """
+        Toggle whether a hand card is selected for claiming a route.
+
+        Args:
+            index (int): The index of the card in the current player's hand.
+        """
         if index >= len(self.card_vars):
             return
         if index in self.selected_hand_indices:
@@ -664,6 +816,12 @@ class MainWindow:
         self._refresh_buttons()
 
     def _toggle_pending_ticket(self, index: int) -> None:
+        """
+        Toggle whether a pending destination ticket will be kept.
+
+        Args:
+            index (int): The index of the pending destination ticket.
+        """
         if index in self.selected_pending_ticket_indices:
             self.selected_pending_ticket_indices.remove(index)
         else:
@@ -672,25 +830,61 @@ class MainWindow:
         self._refresh_buttons()
 
     def _on_hand_cards_configure(self, _event: tk.Event) -> None:
+        """
+        Update hand card scrolling when the hand content changes.
+
+        Args:
+            _event (tk.Event): The configure event from the hand card frame.
+        """
         self._update_hand_scrollregion()
 
     def _on_hand_canvas_configure(self, event: tk.Event) -> None:
+        """
+        Keep the hand card content width matched to the hand canvas.
+
+        Args:
+            event (tk.Event): The configure event containing the canvas width.
+        """
         self.hand_canvas.itemconfigure(self.hand_window_id, width=event.width)
 
     def _update_hand_scrollregion(self) -> None:
+        """
+        Refresh the scrollable area for the hand card canvas.
+        """
         self.hand_canvas.configure(scrollregion=self.hand_canvas.bbox("all"))
 
     def _on_ticket_cards_configure(self, _event: tk.Event) -> None:
+        """
+        Update ticket scrolling when ticket content changes.
+
+        Args:
+            _event (tk.Event): The configure event from the ticket card frame.
+        """
         self._update_ticket_scrollregion()
 
     def _on_ticket_canvas_configure(self, event: tk.Event) -> None:
+        """
+        Keep the ticket content wide enough for horizontal scrolling.
+
+        Args:
+            event (tk.Event): The configure event containing the canvas width.
+        """
         content_width = self.ticket_cards_frame.winfo_reqwidth()
         self.ticket_canvas.itemconfigure(self.ticket_window_id, width=max(event.width, content_width))
 
     def _update_ticket_scrollregion(self) -> None:
+        """
+        Refresh the scrollable area for the ticket canvas.
+        """
         self.ticket_canvas.configure(scrollregion=self.ticket_canvas.bbox("all"))
 
     def _draw_board(self) -> None:
+        """
+        Draw the board canvas.
+
+        The renderer clears the canvas, draws the background map, route
+        segments, city markers, and readable city labels in that order.
+        """
         if not hasattr(self, "canvas"):
             return
 
@@ -754,6 +948,13 @@ class MainWindow:
                 self.canvas.tag_lower(label_background, label)
 
     def _handle_canvas_click(self, event: tk.Event) -> None:
+        """
+        Select the route closest to a board click.
+
+        Args:
+            event (tk.Event): The mouse click event containing canvas
+            coordinates.
+        """
         width = max(self.canvas.winfo_width(), 1)
         height = max(self.canvas.winfo_height(), 1)
         closest_index = 0
@@ -794,6 +995,21 @@ class MainWindow:
         is_selected: bool,
         parallel_offset: float = 0.0,
     ) -> None:
+        """
+        Draw one route as one or more rectangular train segments.
+
+        Args:
+            x1 (float): The starting city x coordinate.
+            y1 (float): The starting city y coordinate.
+            x2 (float): The ending city x coordinate.
+            y2 (float): The ending city y coordinate.
+            length (int): The number of train segments in the route.
+            fill_colour (str): The fill colour used for the route.
+            is_selected (bool): Whether the route should use the selected
+            outline.
+            parallel_offset (float): Perpendicular offset used for double
+            routes.
+        """
         dx = x2 - x1
         dy = y2 - y1
         distance = math.hypot(dx, dy)
@@ -869,6 +1085,12 @@ class MainWindow:
             )
 
     def _claim_route(self) -> None:
+        """
+        Claim the selected route using the selected hand cards.
+
+        If the claim is valid, this updates game state, clears card selection,
+        records history, and refreshes the UI. Invalid claims show a warning.
+        """
         player = self._current_player()
         route = self._selected_route()
         if route is None:
@@ -898,6 +1120,12 @@ class MainWindow:
         )
 
     def _draw_destination_tickets(self) -> None:
+        """
+        Draw destination tickets for the current player.
+
+        This starts or reuses a pending destination ticket selection and
+        refreshes the UI so the player can choose which tickets to keep.
+        """
         drawn = self.game.draw_destination_tickets(self._current_player())
         if not drawn:
             messagebox.showinfo("No tickets drawn", "Destination tickets cannot be drawn right now.")
@@ -909,6 +1137,12 @@ class MainWindow:
         self._refresh_all()
 
     def _confirm_destination_tickets(self) -> None:
+        """
+        Confirm which pending destination tickets the player keeps.
+
+        This handles both setup ticket choices and normal in-game destination
+        ticket draws.
+        """
         player = self._current_player()
         drawn = self._pending_destination_tickets()
         kept = [ticket for index, ticket in enumerate(drawn) if index in self.selected_pending_ticket_indices]
@@ -941,6 +1175,12 @@ class MainWindow:
         self._refresh_all()
 
     def _end_turn(self) -> None:
+        """
+        End the current player's turn.
+
+        This delegates turn advancement to the game model, records the resulting
+        summary, clears card selection, and refreshes the UI.
+        """
         try:
             summary = self.game.end_turn()
         except ValueError as error:
@@ -954,12 +1194,28 @@ class MainWindow:
         self._refresh_all()
 
     def _draw_blind_train_card(self) -> None:
+        """
+        Draw one train card from the blind draw pile.
+        """
         self._draw_train_car_card()
 
     def _draw_face_up_train_card(self, face_up_index: int) -> None:
+        """
+        Draw one train card from the face-up market.
+
+        Args:
+            face_up_index (int): The index of the selected face-up card.
+        """
         self._draw_train_car_card(face_up_index)
 
     def _draw_train_car_card(self, face_up_index: int | None = None) -> None:
+        """
+        Draw a train card for the current player.
+
+        Args:
+            face_up_index (int | None): The face-up card index to draw, or None
+            for a blind draw.
+        """
         player = self._current_player()
         previous_player_name = player.name
         card = self.game.draw_train_car_card(player, face_up_index)
@@ -990,19 +1246,48 @@ class MainWindow:
         self._refresh_all()
 
     def _current_player(self) -> Player:
+        """
+        Return the player whose turn is currently active.
+
+        Returns:
+            Player: The current player.
+        """
         return self.game.players[self.game.current_player_index]
 
     def _pending_destination_tickets(self) -> list[DestinationTicketCard]:
+        """
+        Return pending destination tickets for the current turn.
+
+        Returns:
+            list[DestinationTicketCard]: Pending tickets, or an empty list if
+            there is no current turn.
+        """
         if self.game.current_turn is None:
             return []
         return list(self.game.current_turn.pending_destination_tickets)
 
     def _can_draw_train_cards(self) -> bool:
+        """
+        Check whether the current turn can draw train cards.
+
+        Returns:
+            bool: True if train card drawing is currently allowed, otherwise
+            False.
+        """
         if self.game.phase != GamePhase.IN_PROGRESS or self.game.current_turn is None:
             return False
         return self.game.current_turn.can_draw_train_car_cards()
 
     def _turn_summary_message(self, summary: dict[str, object]) -> str:
+        """
+        Convert a turn summary dictionary into status text.
+
+        Args:
+            summary (dict[str, object]): The summary returned by the game model.
+
+        Returns:
+            str: A short user-facing turn status message.
+        """
         if bool(summary.get("game_finished")):
             winner = summary.get("winner")
             winner_name = winner.name if isinstance(winner, Player) else "Unknown player"
@@ -1018,6 +1303,13 @@ class MainWindow:
         return f"{next_player.name}'s turn."
 
     def _selected_route(self):
+        """
+        Return the currently selected route.
+
+        Returns:
+            Route | None: The selected route, or None if no valid route is
+            selected.
+        """
         if not self.game.board.routes:
             return None
         index = self.selected_route_index.get()
@@ -1026,6 +1318,12 @@ class MainWindow:
         return self.game.board.routes[index]
 
     def _selected_hand_cards(self) -> list[TrainCarCard]:
+        """
+        Return the selected cards from the current player's hand.
+
+        Returns:
+            list[TrainCarCard]: The hand cards selected for a route claim.
+        """
         player = self._current_player()
         selected_cards: list[TrainCarCard] = []
         for index in sorted(self.selected_hand_indices):
@@ -1034,6 +1332,16 @@ class MainWindow:
         return selected_cards
 
     def _derive_claim_colour(self) -> tuple[Colour | None, str]:
+        """
+        Determine the route claim colour from the selected route and cards.
+
+        Fixed-colour routes use their route colour. Gray routes derive a colour
+        from the selected non-locomotive cards.
+
+        Returns:
+            tuple[Colour | None, str]: The resolved claim colour, if any, and a
+            user-facing hint describing the claim state.
+        """
         route = self._selected_route()
         if route is None:
             return None, "Choose a route on the map."
@@ -1068,12 +1376,36 @@ class MainWindow:
         return None, "Add at least one non-locomotive card to resolve a gray route colour."
 
     def _record_history(self, message: str) -> None:
+        """
+        Add a message to the turn history.
+
+        Args:
+            message (str): The history entry to record.
+        """
         self.turn_history.append(message)
 
     def _card_label(self, card: TrainCarCard) -> str:
+        """
+        Return a display label for a train card.
+
+        Args:
+            card (TrainCarCard): The card being labelled.
+
+        Returns:
+            str: The user-facing card label.
+        """
         return "Locomotive" if card.colour == Colour.LOCOMOTIVE else card.colour.name.title()
 
     def _ticket_label(self, ticket: DestinationTicketCard) -> str:
+        """
+        Return a display label for a destination ticket.
+
+        Args:
+            ticket (DestinationTicketCard): The ticket being labelled.
+
+        Returns:
+            str: The user-facing ticket label.
+        """
         return f"{ticket.from_city.name} to {ticket.to_city.name} ({ticket.points} pts)"
 
     def _distance_to_segment(
@@ -1087,6 +1419,22 @@ class MainWindow:
         *,
         parallel_offset: float = 0.0,
     ) -> float:
+        """
+        Calculate the distance from a point to a route segment.
+
+        Args:
+            px (float): The point x coordinate.
+            py (float): The point y coordinate.
+            x1 (float): The segment start x coordinate.
+            y1 (float): The segment start y coordinate.
+            x2 (float): The segment end x coordinate.
+            y2 (float): The segment end y coordinate.
+            parallel_offset (float): Perpendicular route offset to account for
+            double-route drawing.
+
+        Returns:
+            float: The shortest distance from the point to the segment.
+        """
         dx = x2 - x1
         dy = y2 - y1
         if dx == 0 and dy == 0:
@@ -1108,6 +1456,13 @@ class MainWindow:
         return ((px - nearest_x) ** 2 + (py - nearest_y) ** 2) ** 0.5
 
     def _route_parallel_offsets(self) -> dict[int, float]:
+        """
+        Calculate drawing offsets for parallel routes.
+
+        Returns:
+            dict[int, float]: A mapping from route object identity to the
+            perpendicular offset used when drawing and hit-testing that route.
+        """
         route_indexes = {id(route): index for index, route in enumerate(self.game.board.routes)}
         offsets: dict[int, float] = {}
 
@@ -1126,11 +1481,27 @@ class MainWindow:
         return offsets
 
     def _load_board_background_image(self) -> tk.PhotoImage | None:
+        """
+        Load the board background image asset.
+
+        Returns:
+            tk.PhotoImage | None: The loaded background image, or None if the
+            asset is missing.
+        """
         if not BACKGROUND_MAP_PATH.exists():
             return None
         return tk.PhotoImage(file=str(BACKGROUND_MAP_PATH))
 
     def _load_train_card_images(self) -> dict[Colour, tk.PhotoImage]:
+        """
+        Load train card image assets.
+
+        Images are downscaled to fit the fixed train card image slot. Missing
+        assets are skipped so the UI can fall back to text cards.
+
+        Returns:
+            dict[Colour, tk.PhotoImage]: Loaded train card images by colour.
+        """
         images: dict[Colour, tk.PhotoImage] = {}
         for colour, filename in TRAIN_CARD_IMAGE_FILES.items():
             image_path = TRAIN_CARD_ASSET_DIR / filename
@@ -1148,6 +1519,15 @@ class MainWindow:
         return images
 
     def _train_card_image_for(self, colour: Colour) -> tk.PhotoImage | None:
+        """
+        Return the loaded image for a train card colour.
+
+        Args:
+            colour (Colour): The train card colour.
+
+        Returns:
+            tk.PhotoImage | None: The loaded image, or None if no image exists.
+        """
         return self.train_card_images.get(colour)
 
     def _create_train_card_image_slot(
@@ -1156,6 +1536,17 @@ class MainWindow:
         image: tk.PhotoImage,
         background: str,
     ) -> tk.Frame:
+        """
+        Create a fixed-size image slot for train card artwork.
+
+        Args:
+            parent (tk.Widget): The parent widget for the slot.
+            image (tk.PhotoImage): The image displayed in the slot.
+            background (str): The background colour around the image.
+
+        Returns:
+            tk.Frame: A fixed-size frame containing the centred image.
+        """
         slot = tk.Frame(
             parent,
             bg=background,
@@ -1169,4 +1560,7 @@ class MainWindow:
         return slot
 
     def run(self) -> None:
+        """
+        Start the Tkinter event loop.
+        """
         self.root.mainloop()

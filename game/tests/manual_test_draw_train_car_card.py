@@ -1,3 +1,5 @@
+"""Manual smoke tests for train car deck and draw actions."""
+
 from game.cards.train_car_deck import TrainCarDeck
 from game.models.game import Game
 from game.models.player import Player
@@ -10,6 +12,12 @@ from game.enums import Colour
 #Use py -m game.tests.manual_test_draw_train_car_card to test
 
 def test_initial_deck_size():
+    """
+    Check the default train car deck state.
+
+    This test verifies the initial draw pile size and confirms that no face-up
+    or discarded cards exist before setup actions run.
+    """
     deck = TrainCarDeck()
     print("Initial draw pile size test:", deck.remaining_count() == 110)
     print("Initial face-up cards test:", len(deck.face_up_cards) == 0)
@@ -17,6 +25,12 @@ def test_initial_deck_size():
 
 
 def test_deal_initial_cards():
+    """
+    Check that initial train cards can be dealt.
+
+    This test deals four cards and verifies that the draw pile decreases by the
+    same number of cards.
+    """
     deck = TrainCarDeck()
     dealt_cards = deck.deal_initial_cards(4)
 
@@ -25,6 +39,12 @@ def test_deal_initial_cards():
 
 
 def test_reveal_initial_face_up():
+    """
+    Check that five face-up train cards are revealed.
+
+    This test verifies the face-up card count and draw pile count after the
+    initial market reveal.
+    """
     deck = TrainCarDeck()
     deck.reveal_initial_face_up()
 
@@ -33,6 +53,12 @@ def test_reveal_initial_face_up():
 
 
 def test_draw_blind():
+    """
+    Check drawing a blind train card from the deck.
+
+    This test verifies that drawing blind returns a card and removes one card
+    from the draw pile.
+    """
     deck = TrainCarDeck()
     before = deck.remaining_count()
     drawn_card = deck.draw_blind()
@@ -43,6 +69,12 @@ def test_draw_blind():
 
 
 def test_draw_face_up():
+    """
+    Check drawing from the face-up train card market.
+
+    This test verifies that a face-up draw returns a card, replaces the market
+    slot, and reduces the draw pile by one.
+    """
     deck = TrainCarDeck()
     deck.reveal_initial_face_up()
 
@@ -61,6 +93,12 @@ def test_draw_face_up():
 
 
 def test_blind_draw():
+    """
+    Check a blind train card draw through the game model.
+
+    This test verifies that the card is added to the player's hand, removed from
+    the deck, and counted on the current turn.
+    """
     player1 = Player(name="Player 1")
     player2 = Player(name="Player 2")
     game = Game(players=[player1, player2], current_player_index=0)
@@ -78,6 +116,12 @@ def test_blind_draw():
 
 
 def test_face_up_draw():
+    """
+    Check a face-up train card draw through the game model.
+
+    This test verifies that the card is added to the player's hand, the market
+    remains at five cards, and the turn draw count is updated.
+    """
     player1 = Player(name="Player 1")
     player2 = Player(name="Player 2")
     game = Game(players=[player1, player2], current_player_index=0)
@@ -96,6 +140,12 @@ def test_face_up_draw():
 
 
 def test_turn_advances_after_face_up_locomotive():
+    """
+    Check that drawing a face-up locomotive ends the turn.
+
+    This test forces a locomotive into the face-up market and verifies that the
+    game advances to the next player after it is drawn.
+    """
     player1 = Player(name="Player 1")
     player2 = Player(name="Player 2")
     game = Game(players=[player1, player2], current_player_index=0)
@@ -112,6 +162,12 @@ def test_turn_advances_after_face_up_locomotive():
 
 
 def test_blind_locomotive_allows_second_draw():
+    """
+    Check that a blind locomotive does not end the turn immediately.
+
+    This test puts a locomotive on top of the blind draw pile and verifies that
+    the player may still take a second train card draw.
+    """
     player1 = Player(name="Player 1")
     player2 = Player(name="Player 2")
 
@@ -129,6 +185,13 @@ def test_blind_locomotive_allows_second_draw():
 
 
 def test_replacement_locomotive_cannot_be_taken_as_second_draw():
+    """
+    Check the replacement locomotive second-draw restriction.
+
+    This test forces the replacement for a first face-up draw to be a
+    locomotive and verifies that the player cannot take that replacement as the
+    second draw.
+    """
     player1 = Player(name="Player 1")
     player2 = Player(name="Player 2")
 
@@ -160,6 +223,12 @@ def test_replacement_locomotive_cannot_be_taken_as_second_draw():
 
 
 def main():
+    """
+    Run all manual train car card draw smoke tests.
+
+    Each helper test prints its own PASS or FAIL output for the behaviour it
+    checks.
+    """
     print("\n=== test_initial_deck_size ===")
     test_initial_deck_size()
 

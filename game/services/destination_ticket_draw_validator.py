@@ -13,7 +13,31 @@ if TYPE_CHECKING:
 
 
 class DestinationTicketDrawValidator:
+    """
+    Validates destination ticket draw and confirmation rules.
+
+    This service checks whether a player is allowed to draw destination tickets
+    during the current game phase and turn. It also verifies that confirmed
+    destination ticket choices came from the drawn cards and keep the required
+    minimum number of tickets.
+    """
+
     def can_draw(self, player: "Player", game: "Game") -> bool:
+        """
+        Check whether the given player can draw destination tickets.
+
+        A player can draw destination tickets only during an active gameplay
+        phase, on their own turn, before another turn action has been taken,
+        and while the destination ticket deck still has cards.
+
+        Args:
+            player (Player): The player attempting to draw destination tickets.
+            game (Game): The game state used to validate the draw.
+
+        Returns:
+            bool: True if the player can draw destination tickets, otherwise
+            False.
+        """
         if game.phase not in {GamePhase.IN_PROGRESS, GamePhase.FINAL_ROUND}:
             return False
 
@@ -35,6 +59,26 @@ class DestinationTicketDrawValidator:
         kept: list["DestinationTicketCard"],
         minimum_to_keep: int = 1,
     ) -> bool:
+        """
+        Check whether a destination ticket confirmation is valid.
+
+        The confirmation is valid when the provided drawn cards match the cards
+        currently expected by the game, the kept cards all come from that drawn
+        set, and the player keeps at least the required minimum number of cards.
+
+        Args:
+            expected_drawn (list[DestinationTicketCard]): The cards the game
+            expects the player to choose from.
+            provided_drawn (list[DestinationTicketCard]): The drawn cards
+            provided by the caller.
+            kept (list[DestinationTicketCard]): The cards the player wants to
+            keep.
+            minimum_to_keep (int): The minimum number of tickets that must be
+            kept.
+
+        Returns:
+            bool: True if the ticket choice is valid, otherwise False.
+        """
         if not expected_drawn or len(kept) < minimum_to_keep:
             return False
 
@@ -54,6 +98,21 @@ class DestinationTicketDrawValidator:
         expected_cards: list["DestinationTicketCard"],
         provided_cards: list["DestinationTicketCard"],
     ) -> bool:
+        """
+        Check whether two destination ticket lists contain the same cards.
+
+        This method compares card membership while respecting duplicate cards by
+        removing each provided card from a working copy of the expected list.
+
+        Args:
+            expected_cards (list[DestinationTicketCard]): The cards expected by
+            the game.
+            provided_cards (list[DestinationTicketCard]): The cards being
+            checked against the expected list.
+
+        Returns:
+            bool: True if both lists contain the same cards, otherwise False.
+        """
         remaining_expected = list(expected_cards)
 
         for card in provided_cards:

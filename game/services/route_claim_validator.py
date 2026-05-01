@@ -15,6 +15,15 @@ if TYPE_CHECKING:
 
 
 class RouteClaimValidator:
+    """
+    Validates whether a player can claim a route.
+
+    This service groups the route-claiming rules used by the game model. It
+    checks turn state, route availability, double-route restrictions, available
+    train pieces, and whether the selected cards satisfy the route colour and
+    length requirements.
+    """
+
     def can_claim(
         self,
         player: "Player",
@@ -23,6 +32,24 @@ class RouteClaimValidator:
         chosen_colour: Colour,
         game: "Game",
     ) -> bool:
+        """
+        Check whether the player can claim the given route.
+
+        This method combines all route-claim validations required before a
+        route can be claimed. It returns False if there is no current turn or if
+        any individual validation fails.
+
+        Args:
+            player (Player): The player attempting to claim the route.
+            route (Route): The route being claimed.
+            chosen_cards (list[TrainCarCard]): The train cards selected by the
+            player.
+            chosen_colour (Colour): The colour family being used for the claim.
+            game (Game): The current game state.
+
+        Returns:
+            bool: True if the route can be claimed, otherwise False.
+        """
         turn = game.current_turn
         if turn is None:
             return False
@@ -37,6 +64,15 @@ class RouteClaimValidator:
         return all(validations)
 
     def validate_route_available(self, route: "Route") -> bool:
+        """
+        Check whether the route has not already been claimed.
+
+        Args:
+            route (Route): The route being checked.
+
+        Returns:
+            bool: True if the route is available, otherwise False.
+        """
         return route.is_available()
 
     def validate_enough_cards(
@@ -46,15 +82,69 @@ class RouteClaimValidator:
         chosen_cards: list["TrainCarCard"],
         chosen_colour: Colour,
     ) -> bool:
+        """
+        Check whether the player selected enough matching cards.
+
+        This delegates to the player model, which checks route length, accepted
+        colours, and locomotive wildcard behaviour.
+
+        Args:
+            player (Player): The player attempting the claim.
+            route (Route): The route being claimed.
+            chosen_cards (list[TrainCarCard]): The cards selected for the
+            claim.
+            chosen_colour (Colour): The colour family used for the claim.
+
+        Returns:
+            bool: True if the selected cards can pay for the route, otherwise
+            False.
+        """
         return player.has_enough_matching_cards(route, chosen_cards, chosen_colour)
 
     def validate_enough_train_pieces(self, player: "Player", route: "Route") -> bool:
+        """
+        Check whether the player has enough train pieces for the route.
+
+        Args:
+            player (Player): The player attempting the claim.
+            route (Route): The route being claimed.
+
+        Returns:
+            bool: True if the player has at least route.length train pieces,
+            otherwise False.
+        """
         return player.get_remaining_train_pieces() >= route.length
 
     def validate_turn_not_used(self, turn: "Turn") -> bool:
+        """
+        Check whether the current turn can still claim a route.
+
+        Args:
+            turn (Turn): The current turn state.
+
+        Returns:
+            bool: True if no incompatible turn action has been taken, otherwise
+            False.
+        """
         return turn.can_claim_route()
 
     def validate_double_route_rule(self, route: "Route", player: "Player", game: "Game") -> bool:
+        """
+        Check whether a double-route claim is allowed.
+
+        In games with two or three players, claiming one side of a double route
+        closes the other side. In larger games, both sides may be claimed, but a
+        single player cannot claim both parallel routes.
+
+        Args:
+            route (Route): The route being claimed.
+            player (Player): The player attempting the claim.
+            game (Game): The current game state.
+
+        Returns:
+            bool: True if the double-route rule allows the claim, otherwise
+            False.
+        """
         parallel_route = route.parallel_route
         if parallel_route is None:
             return True

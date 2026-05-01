@@ -13,7 +13,19 @@ if TYPE_CHECKING:
 
 
 class DestinationTicketDrawValidator:
+    """Validate destination ticket draw and confirmation actions."""
+
     def can_draw(self, player: "Player", game: "Game") -> bool:
+        """Check whether a player can draw destination tickets.
+
+        Args:
+            player (Player): The player attempting to draw destination tickets.
+            game (Game): The current game state.
+
+        Returns:
+            bool: True if the player can draw destination tickets, otherwise
+            False.
+        """
         if game.phase not in {GamePhase.IN_PROGRESS, GamePhase.FINAL_ROUND}:
             return False
 
@@ -35,6 +47,21 @@ class DestinationTicketDrawValidator:
         kept: list["DestinationTicketCard"],
         minimum_to_keep: int = 1,
     ) -> bool:
+        """Check whether a destination ticket confirmation is valid.
+
+        Args:
+            expected_drawn (list[DestinationTicketCard]): The cards originally
+                drawn by the player.
+            provided_drawn (list[DestinationTicketCard]): The drawn cards
+                provided for confirmation.
+            kept (list[DestinationTicketCard]): The cards the player chose to
+                keep.
+            minimum_to_keep (int): The minimum number of cards the player must
+                keep.
+
+        Returns:
+            bool: True if the confirmation is valid, otherwise False.
+        """
         if not expected_drawn or len(kept) < minimum_to_keep:
             return False
 
@@ -54,6 +81,16 @@ class DestinationTicketDrawValidator:
         expected_cards: list["DestinationTicketCard"],
         provided_cards: list["DestinationTicketCard"],
     ) -> bool:
+        """Check whether two card lists contain the same cards.
+
+        Args:
+            expected_cards (list[DestinationTicketCard]): The expected cards.
+            provided_cards (list[DestinationTicketCard]): The cards to compare
+                against the expected cards.
+
+        Returns:
+            bool: True if both lists contain the same cards, otherwise False.
+        """
         remaining_expected = list(expected_cards)
 
         for card in provided_cards:

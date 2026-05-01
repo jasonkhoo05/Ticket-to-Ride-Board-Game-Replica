@@ -16,6 +16,9 @@ from game.factories.demo_game_factory import DemoGameFactory
 from game.models.player import Player
 
 BACKGROUND_MAP_PATH = Path(__file__).resolve().parent.parent / "assets" / "backgroundmap.png"
+TRAIN_CARD_ASSET_DIR = Path(__file__).resolve().parent.parent / "assets" / "train_cards"
+TRAIN_CARD_IMAGE_SLOT_WIDTH = 112
+TRAIN_CARD_IMAGE_SLOT_HEIGHT = 64
 
 ROUTE_COLOURS = {
     Colour.BLUE: "#2f80ed",
@@ -31,7 +34,7 @@ BOARD_BACKGROUND = "#efe6d3"
 CITY_FILL = "#f8f1df"
 CITY_OUTLINE = "#3b3126"
 CITY_LABEL_COLOUR = "#2b2118"
-CITY_LABEL_BACKGROUND = "#f8f1df"
+CITY_LABEL_BACKGROUND = BOARD_BACKGROUND
 CITY_LABEL_BACKGROUND_OUTLINE = "#8e7c63"
 CITY_LABEL_PADDING = 3.0
 CITY_RADIUS = 7.0
@@ -50,6 +53,15 @@ TRAIN_CARD_COLOURS = {
     Colour.ORANGE: ("#ffe6d1", "#df7f2a", "#6b3c12"),
     Colour.PINK: ("#f1dcff", "#9b59b6", "#432252"),
     Colour.LOCOMOTIVE: ("#fff4d8", "#d4af37", "#5f4b10"),
+}
+TRAIN_CARD_IMAGE_FILES = {
+    Colour.BLACK: "black.png",
+    Colour.BLUE: "blue.png",
+    Colour.YELLOW: "yellow.png",
+    Colour.GREEN: "green.png",
+    Colour.LOCOMOTIVE: "locomotive.png",
+    Colour.ORANGE: "orange.png",
+    Colour.PINK: "pink.png",
 }
 
 
@@ -80,6 +92,7 @@ class MainWindow:
         self.selected_pending_ticket_indices: set[int] = set()
         self.pending_ticket_count = 0
         self.board_background_image = self._load_board_background_image()
+        self.train_card_images = self._load_train_card_images()
 
         self._configure_styles()
         self._build_layout()
@@ -470,6 +483,7 @@ class MainWindow:
     ) -> None:
         fill, border, text_colour = TRAIN_CARD_COLOURS[card.colour]
         is_selected = selected_var.get()
+        card_image = self._train_card_image_for(card.colour)
         row = index // 3
         column = index % 3
 
@@ -488,27 +502,21 @@ class MainWindow:
         card_frame.grid(row=row, column=column, sticky="nsew", padx=4, pady=4)
         parent.columnconfigure(column, weight=1)
 
-        number_label = tk.Label(
-            card_frame,
-            text=f"#{index + 1}",
-            bg=fill,
-            fg=text_colour,
-            font=("Segoe UI", 9, "bold"),
-            anchor="w",
-        )
-        number_label.pack(fill=tk.X)
-        name_label = tk.Label(
-            card_frame,
-            text=self._card_label(card),
-            bg=fill,
-            fg=text_colour,
-            font=("Segoe UI", 10, "bold"),
-            anchor="center",
-            justify=tk.CENTER,
-            wraplength=90,
-            height=2,
-        )
-        name_label.pack(fill=tk.BOTH, expand=True, pady=(6, 4))
+        if card_image is None:
+            card_body = tk.Label(
+                card_frame,
+                text=self._card_label(card),
+                bg=fill,
+                fg=text_colour,
+                font=("Segoe UI", 10, "bold"),
+                anchor="center",
+                justify=tk.CENTER,
+                wraplength=90,
+                height=2,
+            )
+        else:
+            card_body = self._create_train_card_image_slot(card_frame, card_image, fill)
+        card_body.pack(fill=tk.BOTH, expand=True, pady=(6, 4))
         state_label = tk.Label(
             card_frame,
             text="Selected" if is_selected else "Click to use",
@@ -518,7 +526,8 @@ class MainWindow:
         )
         state_label.pack(fill=tk.X)
 
-        for widget in (card_frame, number_label, name_label, state_label):
+        clickable_widgets = (card_frame, card_body, *card_body.winfo_children(), state_label)
+        for widget in clickable_widgets:
             widget.bind("<Button-1>", lambda _event, idx=index: self._toggle_hand_card(idx))
 
     def _create_market_card(
@@ -530,6 +539,7 @@ class MainWindow:
         enabled: bool,
     ) -> None:
         fill, border, text_colour = TRAIN_CARD_COLOURS[card.colour]
+        card_image = self._train_card_image_for(card.colour)
         display_fill = fill if enabled else "#e5e1d8"
         display_border = border if enabled else "#9a9388"
         display_text = text_colour if enabled else "#6f675c"
@@ -551,27 +561,21 @@ class MainWindow:
         card_frame.grid(row=row, column=column, sticky="nsew", padx=4, pady=4)
         parent.columnconfigure(column, weight=1)
 
-        number_label = tk.Label(
-            card_frame,
-            text=f"Face-up #{index + 1}",
-            bg=display_fill,
-            fg=display_text,
-            font=("Segoe UI", 9, "bold"),
-            anchor="w",
-        )
-        number_label.pack(fill=tk.X)
-        name_label = tk.Label(
-            card_frame,
-            text=self._card_label(card),
-            bg=display_fill,
-            fg=display_text,
-            font=("Segoe UI", 10, "bold"),
-            anchor="center",
-            justify=tk.CENTER,
-            wraplength=110,
-            height=2,
-        )
-        name_label.pack(fill=tk.BOTH, expand=True, pady=(6, 4))
+        if card_image is None:
+            card_body = tk.Label(
+                card_frame,
+                text=self._card_label(card),
+                bg=display_fill,
+                fg=display_text,
+                font=("Segoe UI", 10, "bold"),
+                anchor="center",
+                justify=tk.CENTER,
+                wraplength=110,
+                height=2,
+            )
+        else:
+            card_body = self._create_train_card_image_slot(card_frame, card_image, display_fill)
+        card_body.pack(fill=tk.BOTH, expand=True, pady=(6, 4))
         action_label = tk.Label(
             card_frame,
             text="Click to draw" if enabled else "Unavailable",
@@ -582,7 +586,8 @@ class MainWindow:
         action_label.pack(fill=tk.X)
 
         if enabled:
-            for widget in (card_frame, number_label, name_label, action_label):
+            clickable_widgets = (card_frame, card_body, *card_body.winfo_children(), action_label)
+            for widget in clickable_widgets:
                 widget.bind("<Button-1>", lambda _event, idx=index: self._draw_face_up_train_card(idx))
 
     def _create_ticket_card(
@@ -1124,6 +1129,44 @@ class MainWindow:
         if not BACKGROUND_MAP_PATH.exists():
             return None
         return tk.PhotoImage(file=str(BACKGROUND_MAP_PATH))
+
+    def _load_train_card_images(self) -> dict[Colour, tk.PhotoImage]:
+        images: dict[Colour, tk.PhotoImage] = {}
+        for colour, filename in TRAIN_CARD_IMAGE_FILES.items():
+            image_path = TRAIN_CARD_ASSET_DIR / filename
+            if not image_path.exists():
+                continue
+
+            image = tk.PhotoImage(file=str(image_path))
+            scale = max(
+                1,
+                math.ceil(image.width() / TRAIN_CARD_IMAGE_SLOT_WIDTH),
+                math.ceil(image.height() / TRAIN_CARD_IMAGE_SLOT_HEIGHT),
+            )
+            images[colour] = image.subsample(scale, scale)
+
+        return images
+
+    def _train_card_image_for(self, colour: Colour) -> tk.PhotoImage | None:
+        return self.train_card_images.get(colour)
+
+    def _create_train_card_image_slot(
+        self,
+        parent: tk.Widget,
+        image: tk.PhotoImage,
+        background: str,
+    ) -> tk.Frame:
+        slot = tk.Frame(
+            parent,
+            bg=background,
+            width=TRAIN_CARD_IMAGE_SLOT_WIDTH,
+            height=TRAIN_CARD_IMAGE_SLOT_HEIGHT,
+        )
+        slot.pack_propagate(False)
+
+        image_label = tk.Label(slot, image=image, bg=background, anchor="center")
+        image_label.pack(expand=True)
+        return slot
 
     def run(self) -> None:
         self.root.mainloop()

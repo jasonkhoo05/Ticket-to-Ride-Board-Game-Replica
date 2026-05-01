@@ -70,6 +70,9 @@ class ScoreCalculator:
 
         max_length = max(length for _, length in player_lengths)
 
+        if max_length == 0:
+            return []
+
         return [
             player
             for player, length in player_lengths
@@ -176,43 +179,74 @@ class ScoreCalculator:
         destination_ticket_score = self.calculate_destination_ticket_score(player, board)
         return route_score + destination_ticket_score
 
-    def determine_winner(self, players: list["Player"]) -> "Player":
-        """
-        Determine the winner from the given players.
+    def determine_winner(self, players: list["Player"], board: "Board") -> "Player":
+        if not players:
+            raise ValueError("Cannot determine winner without players.")
 
-        The player with the highest score wins. If multiple players are tied,
-        tie-break rules are applied.
-
-        Args:
-            players (list[Player]): The players being compared.
-
-        Returns:
-            Player: The winning player.
-        """
         highest_score = max(player.scoring_marker.score for player in players)
+
         tied_players = [
-            player for player in players
+            player
+            for player in players
             if player.scoring_marker.score == highest_score
         ]
 
         if len(tied_players) == 1:
             return tied_players[0]
 
-        return self.apply_tie_break_rules(tied_players)
+        return self.apply_tie_break_rules(tied_players, board, players)
 
-    def apply_tie_break_rules(self, tied_players: list["Player"]) -> "Player":
-        """
-        Apply tie-break rules to choose a winner from tied players.
+    def apply_tie_break_rules(
+    self,
+    tied_players: list["Player"],
+    board: "Board",
+    all_players: list["Player"],
+    ) -> "Player":
+        # Tie-break 1: completed destination tickets
+        highest_completed_ticket_count = max(
+            self._count_completed_destination_tickets(player, board)
+            for player in tied_players
+        )
 
-        The current implementation returns the first tied player. Future rules
-        can compare completed destination tickets and longest path bonuses.
+        ticket_tied_players = [
+            player
+            for player in tied_players
+            if self._count_completed_destination_tickets(player, board)
+            == highest_completed_ticket_count
+        ]
 
-        Args:
-            tied_players (list[Player]): The players tied on score.
+        if len(ticket_tied_players) == 1:
+            return ticket_tied_players[0]
 
-        Returns:
-            Player: The selected winner.
-        """
-        return tied_players[0]
-        # TODO: compare completed destination tickets
-        # TODO: compare longest path bonus
+        # Tie-break 2: longest continuous path bonus
+        longest_path_bonus_players = self.calculate_longest_path_bonus(all_players, board)
+
+        longest_path_tied_players = [
+            player
+            for player in ticket_tied_players
+            if player in longest_path_bonus_players
+        ]
+
+        if len(longest_path_tied_players) == 1:
+            return longest_path_tied_players[0]
+
+        if longest_path_tied_players:
+            return longest_path_tied_players[0]
+
+        # If the official tie-break rules still cannot separate players,
+        # return the first player as a deterministic fallback.
+        return ticket_tied_players[0]
+    
+
+    def _count_completed_destination_tickets(
+    self,
+    player: "Player",
+    board: "Board",
+    ) -> int:
+        completed_count = 0
+
+        for ticket in player.destination_tickets:
+            if board.are_cities_connected(player, ticket.from_city, ticket.to_city):
+                completed_count += 1
+
+        return completed_count

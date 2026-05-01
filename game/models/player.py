@@ -72,7 +72,7 @@ class Player:
         for card in chosen_cards:
             if card not in hand_copy:
                 return False
-        hand_copy.remove(card)
+            hand_copy.remove(card)
 
         # Every selected card must either match the chosen colour
         # or be a locomotive wildcard.

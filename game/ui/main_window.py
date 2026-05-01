@@ -21,33 +21,39 @@ TRAIN_CARD_IMAGE_SLOT_WIDTH = 112
 TRAIN_CARD_IMAGE_SLOT_HEIGHT = 64
 
 ROUTE_COLOURS = {
+    Colour.RED: "#d64545",
     Colour.BLUE: "#2f80ed",
     Colour.GREEN: "#3a9d5d",
-    Colour.YELLOW: "#c79617",
+    Colour.YELLOW: "#ffd400",
     Colour.BLACK: "#2d2d2d",
+    Colour.WHITE: "#f7f2e7",
     Colour.ORANGE: "#df7f2a",
     Colour.PINK: "#c85ca8",
     Colour.GRAY: "#858585",
 }
 
 BOARD_BACKGROUND = "#efe6d3"
+BOARD_BORDER = "#7a6548"
+BOARD_BORDER_WIDTH = 2
 CITY_FILL = "#f8f1df"
 CITY_OUTLINE = "#3b3126"
 CITY_LABEL_COLOUR = "#2b2118"
 CITY_LABEL_BACKGROUND = BOARD_BACKGROUND
-CITY_LABEL_BACKGROUND_OUTLINE = "#8e7c63"
+CITY_LABEL_BACKGROUND_OUTLINE = "#d8c7a8"
 CITY_LABEL_PADDING = 3.0
 CITY_RADIUS = 7.0
 ROUTE_CITY_PADDING = CITY_RADIUS + 10.0
-ROUTE_OUTLINE = "#4a3b2b"
+ROUTE_OUTLINE = "#5b4632"
 ROUTE_HALO = "#ffffff"
 ROUTE_HALO_WIDTH = 2.0
+CLAIMED_ROUTE_COLOUR = "#ff0000"
 SELECTED_ROUTE_OUTLINE = "#d4af37"
+SELECTED_ROUTE_HALO_WIDTH = 5.0
 TRAIN_CARD_COLOURS = {
     Colour.BLUE: ("#d9ebff", "#2f80ed", "#12355b"),
     Colour.RED: ("#ffe0e0", "#d64545", "#5e1d1d"),
     Colour.GREEN: ("#def5e5", "#3a9d5d", "#1f4f30"),
-    Colour.YELLOW: ("#fff1bf", "#c79617", "#5c460d"),
+    Colour.YELLOW: ("#fff7a8", "#ffd400", "#5c4a00"),
     Colour.BLACK: ("#d8d8d8", "#2d2d2d", "#111111"),
     Colour.WHITE: ("#ffffff", "#b8b8b8", "#3b3126"),
     Colour.ORANGE: ("#ffe6d1", "#df7f2a", "#6b3c12"),
@@ -617,8 +623,8 @@ class MainWindow:
         card_frame = tk.Frame(
             parent,
             bg=fill,
-            bd=3 if is_selected else 2,
-            relief=tk.SOLID,
+            bd=0,
+            relief=tk.FLAT,
             highlightbackground=SELECTED_ROUTE_OUTLINE if is_selected else border,
             highlightcolor=SELECTED_ROUTE_OUTLINE if is_selected else border,
             highlightthickness=2 if is_selected else 1,
@@ -685,8 +691,8 @@ class MainWindow:
         card_frame = tk.Frame(
             parent,
             bg=display_fill,
-            bd=2,
-            relief=tk.SOLID,
+            bd=0,
+            relief=tk.FLAT,
             highlightbackground=display_border,
             highlightcolor=display_border,
             highlightthickness=1,
@@ -751,8 +757,8 @@ class MainWindow:
         card_frame = tk.Frame(
             parent,
             bg=fill,
-            bd=2,
-            relief=tk.SOLID,
+            bd=0,
+            relief=tk.FLAT,
             highlightbackground=border,
             highlightcolor=border,
             highlightthickness=thickness,
@@ -883,7 +889,8 @@ class MainWindow:
         Draw the board canvas.
 
         The renderer clears the canvas, draws the background map, route
-        segments, city markers, and readable city labels in that order.
+        segments, city markers, readable city labels, and board frame in that
+        order.
         """
         if not hasattr(self, "canvas"):
             return
@@ -904,7 +911,7 @@ class MainWindow:
         for index, route in enumerate(self.game.board.routes):
             x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
             x2, y2 = self.board_layout.get_scaled_city_position(route.city_b, width, height)
-            colour = "#4f7f4f" if route.claimed_by else ROUTE_COLOURS[route.colour_requirement]
+            colour = self._route_colour(route)
             self._draw_route_segments(
                 x1,
                 y1,
@@ -946,6 +953,15 @@ class MainWindow:
                     width=1,
                 )
                 self.canvas.tag_lower(label_background, label)
+
+        self.canvas.create_rectangle(
+            BOARD_BORDER_WIDTH / 2,
+            BOARD_BORDER_WIDTH / 2,
+            width - BOARD_BORDER_WIDTH / 2,
+            height - BOARD_BORDER_WIDTH / 2,
+            outline=BOARD_BORDER,
+            width=BOARD_BORDER_WIDTH,
+        )
 
     def _handle_canvas_click(self, event: tk.Event) -> None:
         """
@@ -1041,8 +1057,9 @@ class MainWindow:
         end_y += perpendicular_y * parallel_offset
         segment_half_width = 5.0
         halo_half_width = segment_half_width + ROUTE_HALO_WIDTH
+        selected_halo_half_width = segment_half_width + SELECTED_ROUTE_HALO_WIDTH
         outline = SELECTED_ROUTE_OUTLINE if is_selected else ROUTE_OUTLINE
-        outline_width = 2 if is_selected else 1
+        outline_width = 1
 
         for index in range(length):
             offset = index * (segment_length + gap)
@@ -1071,6 +1088,23 @@ class MainWindow:
                 segment_start_x - perpendicular_x * halo_half_width,
                 segment_start_y - perpendicular_y * halo_half_width,
             ]
+            if is_selected:
+                selected_halo_points = [
+                    segment_start_x + perpendicular_x * selected_halo_half_width,
+                    segment_start_y + perpendicular_y * selected_halo_half_width,
+                    segment_end_x + perpendicular_x * selected_halo_half_width,
+                    segment_end_y + perpendicular_y * selected_halo_half_width,
+                    segment_end_x - perpendicular_x * selected_halo_half_width,
+                    segment_end_y - perpendicular_y * selected_halo_half_width,
+                    segment_start_x - perpendicular_x * selected_halo_half_width,
+                    segment_start_y - perpendicular_y * selected_halo_half_width,
+                ]
+                self.canvas.create_polygon(
+                    selected_halo_points,
+                    fill=SELECTED_ROUTE_OUTLINE,
+                    outline=SELECTED_ROUTE_OUTLINE,
+                    width=1,
+                )
             self.canvas.create_polygon(
                 halo_points,
                 fill=ROUTE_HALO,
@@ -1407,6 +1441,24 @@ class MainWindow:
             str: The user-facing ticket label.
         """
         return f"{ticket.from_city.name} to {ticket.to_city.name} ({ticket.points} pts)"
+
+    def _route_colour(self, route) -> str:
+        """
+        Return the colour used to draw a route.
+
+        Claimed routes use a shared claimed-route colour. Unclaimed routes use
+        their route requirement colour.
+
+        Args:
+            route (Route): The route being drawn.
+
+        Returns:
+            str: The route colour as a hex colour string.
+        """
+        if route.claimed_by is not None:
+            return CLAIMED_ROUTE_COLOUR
+
+        return ROUTE_COLOURS[route.colour_requirement]
 
     def _distance_to_segment(
         self,

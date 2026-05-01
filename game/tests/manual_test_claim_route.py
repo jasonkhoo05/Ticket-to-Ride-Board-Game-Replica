@@ -1,3 +1,5 @@
+"""Manual smoke test for claiming a route."""
+
 from game.cards.locomotive_card import LocomotiveCard
 from game.cards.train_car_card import TrainCarCard
 from game.enums import Colour, TurnActionType
@@ -10,10 +12,24 @@ from game.models.turn import Turn
 # To run this test: python -m game.tests.manual_test_claim_route
 
 def print_result(label: str, condition: bool) -> None:
+    """
+    Print a labelled PASS or FAIL result.
+
+    Args:
+        label (str): The behaviour being checked.
+        condition (bool): Whether the behaviour passed.
+    """
     print(f"{label}: {'PASS' if condition else 'FAIL'}")
 
 
 def main() -> None:
+    """
+    Run the manual route claim smoke test.
+
+    This test creates a blue route, gives the current player two blue cards and
+    one locomotive, and checks that the route claim updates route ownership,
+    player claimed routes, remaining train pieces, score, and turn state.
+    """
     player = Player(name="Jason")
     other_player = Player(name="Ian")
 

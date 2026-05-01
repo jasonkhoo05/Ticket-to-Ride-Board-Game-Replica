@@ -681,6 +681,7 @@ class MainWindow:
         self.canvas.delete("all")
         width = max(self.canvas.winfo_width(), 1)
         height = max(self.canvas.winfo_height(), 1)
+        route_offsets = self._route_parallel_offsets()
 
         for index, route in enumerate(self.game.board.routes):
             x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
@@ -694,6 +695,7 @@ class MainWindow:
                 route.length,
                 fill_colour=colour,
                 is_selected=index == self.selected_route_index.get(),
+                parallel_offset=route_offsets.get(id(route), 0.0),
             )
 
         for city in self.game.board.cities:
@@ -720,6 +722,7 @@ class MainWindow:
         height = max(self.canvas.winfo_height(), 1)
         closest_index = 0
         closest_distance = float("inf")
+        route_offsets = self._route_parallel_offsets()
 
         for index, route in enumerate(self.game.board.routes):
             x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
@@ -731,6 +734,7 @@ class MainWindow:
                 y1,
                 x2,
                 y2,
+                parallel_offset=route_offsets.get(id(route), 0.0),
             )
             if distance < closest_distance:
                 closest_distance = distance
@@ -752,6 +756,7 @@ class MainWindow:
         *,
         fill_colour: str,
         is_selected: bool,
+        parallel_offset: float = 0.0,
     ) -> None:
         dx = x2 - x1
         dy = y2 - y1
@@ -778,6 +783,10 @@ class MainWindow:
         segment_length = max(12.0, (usable_distance - gap * (length - 1)) / length)
         perpendicular_x = -unit_y
         perpendicular_y = unit_x
+        start_x += perpendicular_x * parallel_offset
+        start_y += perpendicular_y * parallel_offset
+        end_x += perpendicular_x * parallel_offset
+        end_y += perpendicular_y * parallel_offset
         segment_half_width = 5.0
         outline = SELECTED_ROUTE_OUTLINE if is_selected else ROUTE_OUTLINE
         outline_width = 2 if is_selected else 1
@@ -1022,16 +1031,45 @@ class MainWindow:
         y1: float,
         x2: float,
         y2: float,
+        *,
+        parallel_offset: float = 0.0,
     ) -> float:
         dx = x2 - x1
         dy = y2 - y1
         if dx == 0 and dy == 0:
             return ((px - x1) ** 2 + (py - y1) ** 2) ** 0.5
 
+        distance = math.hypot(dx, dy)
+        perpendicular_x = -dy / distance
+        perpendicular_y = dx / distance
+        x1 += perpendicular_x * parallel_offset
+        y1 += perpendicular_y * parallel_offset
+        x2 += perpendicular_x * parallel_offset
+        y2 += perpendicular_y * parallel_offset
+        dx = x2 - x1
+        dy = y2 - y1
+
         t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)))
         nearest_x = x1 + t * dx
         nearest_y = y1 + t * dy
         return ((px - nearest_x) ** 2 + (py - nearest_y) ** 2) ** 0.5
+
+    def _route_parallel_offsets(self) -> dict[int, float]:
+        route_indexes = {id(route): index for index, route in enumerate(self.game.board.routes)}
+        offsets: dict[int, float] = {}
+
+        for index, route in enumerate(self.game.board.routes):
+            parallel_route = route.parallel_route
+            if parallel_route is None:
+                continue
+
+            parallel_index = route_indexes.get(id(parallel_route))
+            if parallel_index is None:
+                continue
+
+            offsets[id(route)] = -9.0 if index < parallel_index else 9.0
+
+        return offsets
 
     def run(self) -> None:
         self.root.mainloop()

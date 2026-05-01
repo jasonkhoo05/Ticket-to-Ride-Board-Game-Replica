@@ -1,3 +1,5 @@
+"""Module entry point for running the game package."""
+
 from game.main import main
 
 

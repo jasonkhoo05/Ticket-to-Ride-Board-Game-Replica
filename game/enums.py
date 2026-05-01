@@ -4,6 +4,13 @@ from enum import Enum, auto
 
 
 class GamePhase(Enum):
+    """
+    Represents the current phase of the game.
+
+    The phase controls which actions are available and how the game advances
+    through setup, normal play, final round, and finished states.
+    """
+
     SETUP = auto()
     IN_PROGRESS = auto()
     FINAL_ROUND = auto()
@@ -11,12 +18,28 @@ class GamePhase(Enum):
 
 
 class TurnActionType(Enum):
+    """
+    Represents the action taken during a player's turn.
+
+    A turn starts with no action taken. Once the player draws cards, draws
+    destination tickets, or claims a route, the turn uses that action type to
+    enforce turn rules.
+    """
+
     NONE = auto()
     DRAW_TRAIN_CARD = auto()
     DRAW_DESTINATION_TICKETS = auto()
     CLAIM_ROUTE = auto()
 
+
 class Colour(Enum):
+    """
+    Represents colours used by train cards and route requirements.
+
+    Regular colours can appear on both cards and routes. Gray is used for
+    flexible route requirements, while locomotive is used for wild train cards.
+    """
+
     RED = auto()
     BLUE = auto()
     GREEN = auto()

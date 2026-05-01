@@ -253,7 +253,7 @@ class Game:
         from game.services.score_calculator import ScoreCalculator
 
         score_calculator = ScoreCalculator()
-        return score_calculator.determine_winner(self.players)
+        return score_calculator.determine_winner(self.players, self.board)
     
     def draw_train_car_card(self, player: Player, face_up_index: int | None = None) -> TrainCarCard | None:
         if self.current_turn is None or self.current_turn.current_player != player:

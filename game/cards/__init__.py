@@ -1,4 +1,11 @@
-"""Card and deck classes."""
+"""
+Provides the public card and deck classes used by the game package.
+
+This module collects the main card-related classes, including train car cards,
+destination ticket cards, locomotive cards, bonus cards, and destination ticket
+deck management. The __all__ list defines which classes are intended to be
+imported when this package is used by other parts of the system.
+"""
 
 from .card import Card
 from .destination_ticket_card import DestinationTicketCard

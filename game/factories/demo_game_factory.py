@@ -16,12 +16,38 @@ from game.ui.board_layout import BoardLayout
 
 @dataclass(frozen=True, slots=True)
 class DemoGameSetup:
+    """
+    Stores the demo game and its board layout.
+
+    This data class is returned by DemoGameFactory after the demo game state has
+    been created. It keeps the gameplay model and UI layout information together
+    so the UI can render the board and interact with the game state.
+    """
     game: Game
     board_layout: BoardLayout
 
 
 class DemoGameFactory:
+    """
+    Creates a preconfigured demo game for the Ticket to Ride UI.
+
+    This factory builds a playable demo setup by creating the board layout,
+    cities, routes, players, destination ticket deck, and initial card state.
+    The generated game is intended to be used by the UI as a ready-to-run
+    starting state rather than being built manually in the interface code.
+    """
     def create(self) -> DemoGameSetup:
+        """
+        Create and return a complete demo game setup.
+
+        The method defines the city positions for the UI, creates matching City
+        objects, builds the route network, creates two demo players, prepares the
+        destination ticket deck, assigns the board data to the game, and deals
+        the initial cards and destination tickets.
+
+        Returns:
+            DemoGameSetup: The created game state together with its board layout.
+        """
         board_layout = BoardLayout(
             width=1200,
             height=760,
@@ -270,6 +296,19 @@ class DemoGameFactory:
         return DemoGameSetup(game=game, board_layout=board_layout)
 
     def _deal_initial_state(self, game: Game) -> None:
+        """
+        Deal the initial cards and start destination ticket selection.
+
+        This method reveals the initial face-up train car cards, deals four
+        train car cards to each player, and then begins the initial destination
+        ticket selection phase.
+
+        Args:
+            game (Game): The game whose initial player and card state will be set.
+
+        Returns:
+            None
+        """
         game.train_car_deck.reveal_initial_face_up()
 
         for player in game.players:

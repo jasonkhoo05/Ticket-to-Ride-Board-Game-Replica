@@ -24,19 +24,15 @@ class LongestPathBonusCard:
         """
         Award the longest path bonus to one or more players.
 
-        This method is intended to add the bonus points to every player who
-        qualifies for the longest continuous path bonus. The method is not fully
-        implemented yet and should be completed when final scoring logic is
-        integrated.
+        Each player in the provided list receives the bonus points stored in this
+        card. This supports the Ticket to Ride rule where all players tied for
+        the longest continuous path receive the bonus.
 
         Args:
             players (list[Player]): The player or players receiving the bonus.
 
         Returns:
             None
-
-        Raises:
-            NotImplementedError: If the bonus awarding logic has not been
-            implemented yet.
         """
-        raise NotImplementedError("Longest path bonus logic is not implemented yet.")
+        for player in players:
+            player.scoring_marker.add_points(self.bonus_points)

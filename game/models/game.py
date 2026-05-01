@@ -362,6 +362,7 @@ class Game:
             None.
         """
         from game.services.score_calculator import ScoreCalculator
+        from game.cards.longest_path_bonus_card import LongestPathBonusCard
 
         score_calculator = ScoreCalculator()
         bonus_winners = score_calculator.calculate_longest_path_bonus(self.players, self.board)
@@ -370,8 +371,7 @@ class Game:
             ticket_score = score_calculator.calculate_destination_ticket_score(player, self.board)
             player.scoring_marker.add_points(ticket_score)
 
-        for player in bonus_winners:
-            player.scoring_marker.add_points(10)
+        LongestPathBonusCard().award_to(bonus_winners)
 
     def determine_winner(self) -> Player:
         """Determine the winner of the game.

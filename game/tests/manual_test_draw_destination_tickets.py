@@ -1,3 +1,5 @@
+"""Manual smoke test for drawing and keeping destination tickets."""
+
 from game.cards.destination_ticket_card import DestinationTicketCard
 from game.cards.destination_ticket_deck import DestinationTicketDeck
 from game.enums import GamePhase, TurnActionType
@@ -9,10 +11,24 @@ from game.models.turn import Turn
 # To run this test: python -m game.tests.manual_test_draw_destination_tickets
 
 def print_result(label: str, condition: bool) -> None:
+    """
+    Print a labelled PASS or FAIL result.
+
+    Args:
+        label (str): The behaviour being checked.
+        condition (bool): Whether the behaviour passed.
+    """
     print(f"{label}: {'PASS' if condition else 'FAIL'}")
 
 
 def main() -> None:
+    """
+    Run the manual destination ticket draw smoke test.
+
+    This test checks drawing up to three destination tickets, keeping a valid
+    subset, returning unkept tickets to the deck, clearing the pending
+    selection, and drawing fewer than three cards when the deck is low.
+    """
     player = Player(name="Jason")
     other_player = Player(name="Ian")
 

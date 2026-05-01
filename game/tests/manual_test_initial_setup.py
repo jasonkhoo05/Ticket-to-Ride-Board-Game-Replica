@@ -1,12 +1,29 @@
+"""Manual smoke test for the initial game setup flow."""
+
 from game.enums import GamePhase
 from game.factories.demo_game_factory import DemoGameFactory
 
 
 def print_result(label: str, condition: bool) -> None:
+    """
+    Print a labelled PASS or FAIL result.
+
+    Args:
+        label (str): The behaviour being checked.
+        condition (bool): Whether the behaviour passed.
+    """
     print(f"{label}: {'PASS' if condition else 'FAIL'}")
 
 
 def main() -> None:
+    """
+    Run the manual initial setup smoke test.
+
+    This test checks that the demo game starts in setup, deals starting train
+    cards, reveals face-up train cards, creates pending destination ticket
+    choices, enforces the setup minimum keep rule, and advances into normal
+    gameplay after both players choose starting tickets.
+    """
     setup = DemoGameFactory().create()
     game = setup.game
 

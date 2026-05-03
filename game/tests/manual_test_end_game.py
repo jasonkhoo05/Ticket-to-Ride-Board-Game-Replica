@@ -9,7 +9,7 @@ from game.cards.destination_ticket_card import DestinationTicketCard
 from game.enums import Colour
 from game.services.score_calculator import ScoreCalculator
 
-#Use py -m game.tests.test_end_game to test
+#Use py -m game.tests.manual_test_end_game to test
 def test_connected_ticket():
     """
     Check completed ticket scoring and end-game trigger behaviour.

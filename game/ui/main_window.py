@@ -14,6 +14,7 @@ from game.cards.train_car_card import TrainCarCard
 from game.enums import Colour, GamePhase, TurnActionType
 from game.factories.demo_game_factory import DemoGameFactory
 from game.models.player import Player
+from game.ui.board_view import BoardView
 
 BACKGROUND_MAP_PATH = Path(__file__).resolve().parent.parent / "assets" / "backgroundmap.png"
 TRAIN_CARD_ASSET_DIR = Path(__file__).resolve().parent.parent / "assets" / "train_cards"
@@ -112,7 +113,6 @@ class MainWindow:
         self.turn_history: list[str] = []
         self.selected_pending_ticket_indices: set[int] = set()
         self.pending_ticket_count = 0
-        self.board_background_image = self._load_board_background_image()
         self.train_card_images = self._load_train_card_images()
 
         self._configure_styles()
@@ -159,10 +159,14 @@ class MainWindow:
         self.board_panel = self._create_panel(content, "Board", 0, 0)
         self.sidebar_panel = self._create_panel(content, "Player Actions", 0, 1)
 
-        self.canvas = tk.Canvas(self.board_panel, bg=BOARD_BACKGROUND, highlightthickness=0)
-        self.canvas.pack(fill=tk.BOTH, expand=True)
-        self.canvas.bind("<Configure>", lambda _event: self._draw_board())
-        self.canvas.bind("<Button-1>", self._handle_canvas_click)
+        self.board_view = BoardView(
+            self.board_panel,
+            self.game,
+            self.board_layout,
+            self.selected_route_index,
+            self.city_font,
+            self._on_route_selected,
+        )
 
         self.sidebar_canvas = tk.Canvas(self.sidebar_panel, highlightthickness=0, borderwidth=0)
         self.sidebar_canvas.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
@@ -886,237 +890,19 @@ class MainWindow:
 
     def _draw_board(self) -> None:
         """
-        Draw the board canvas.
+        Redraw the board through the extracted BoardView class.
 
         The renderer clears the canvas, draws the background map, route
         segments, city markers, readable city labels, and board frame in that
         order.
         """
-        if not hasattr(self, "canvas"):
-            return
+        self.board_view.draw()
 
-        self.canvas.delete("all")
-        width = max(self.canvas.winfo_width(), 1)
-        height = max(self.canvas.winfo_height(), 1)
-        route_offsets = self._route_parallel_offsets()
-
-        if self.board_background_image is not None:
-            self.canvas.create_image(
-                width / 2,
-                height / 2,
-                image=self.board_background_image,
-                anchor=tk.CENTER,
-            )
-
-        for index, route in enumerate(self.game.board.routes):
-            x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
-            x2, y2 = self.board_layout.get_scaled_city_position(route.city_b, width, height)
-            colour = self._route_colour(route)
-            self._draw_route_segments(
-                x1,
-                y1,
-                x2,
-                y2,
-                route.length,
-                fill_colour=colour,
-                is_selected=index == self.selected_route_index.get(),
-                parallel_offset=route_offsets.get(id(route), 0.0),
-            )
-
-        for city in self.game.board.cities:
-            x, y = self.board_layout.get_scaled_city_position(city, width, height)
-            self.canvas.create_oval(
-                x - CITY_RADIUS,
-                y - CITY_RADIUS,
-                x + CITY_RADIUS,
-                y + CITY_RADIUS,
-                fill=CITY_FILL,
-                outline=CITY_OUTLINE,
-                width=1,
-            )
-            label = self.canvas.create_text(
-                x,
-                y + 20,
-                text=city.name,
-                fill=CITY_LABEL_COLOUR,
-                font=self.city_font,
-            )
-            label_bounds = self.canvas.bbox(label)
-            if label_bounds is not None:
-                label_background = self.canvas.create_rectangle(
-                    label_bounds[0] - CITY_LABEL_PADDING,
-                    label_bounds[1] - CITY_LABEL_PADDING,
-                    label_bounds[2] + CITY_LABEL_PADDING,
-                    label_bounds[3] + CITY_LABEL_PADDING,
-                    fill=CITY_LABEL_BACKGROUND,
-                    outline=CITY_LABEL_BACKGROUND_OUTLINE,
-                    width=1,
-                )
-                self.canvas.tag_lower(label_background, label)
-
-        self.canvas.create_rectangle(
-            BOARD_BORDER_WIDTH / 2,
-            BOARD_BORDER_WIDTH / 2,
-            width - BOARD_BORDER_WIDTH / 2,
-            height - BOARD_BORDER_WIDTH / 2,
-            outline=BOARD_BORDER,
-            width=BOARD_BORDER_WIDTH,
-        )
-
-    def _handle_canvas_click(self, event: tk.Event) -> None:
-        """
-        Select the route closest to a board click.
-
-        Args:
-            event (tk.Event): The mouse click event containing canvas
-            coordinates.
-        """
-        width = max(self.canvas.winfo_width(), 1)
-        height = max(self.canvas.winfo_height(), 1)
-        closest_index = 0
-        closest_distance = float("inf")
-        route_offsets = self._route_parallel_offsets()
-
-        for index, route in enumerate(self.game.board.routes):
-            x1, y1 = self.board_layout.get_scaled_city_position(route.city_a, width, height)
-            x2, y2 = self.board_layout.get_scaled_city_position(route.city_b, width, height)
-            distance = self._distance_to_segment(
-                event.x,
-                event.y,
-                x1,
-                y1,
-                x2,
-                y2,
-                parallel_offset=route_offsets.get(id(route), 0.0),
-            )
-            if distance < closest_distance:
-                closest_distance = distance
-                closest_index = index
-
-        if closest_distance <= 24:
-            self.selected_route_index.set(closest_index)
-            self._refresh_route_summary()
-            self._refresh_buttons()
-            self._draw_board()
-
-    def _draw_route_segments(
-        self,
-        x1: float,
-        y1: float,
-        x2: float,
-        y2: float,
-        length: int,
-        *,
-        fill_colour: str,
-        is_selected: bool,
-        parallel_offset: float = 0.0,
-    ) -> None:
-        """
-        Draw one route as one or more rectangular train segments.
-
-        Args:
-            x1 (float): The starting city x coordinate.
-            y1 (float): The starting city y coordinate.
-            x2 (float): The ending city x coordinate.
-            y2 (float): The ending city y coordinate.
-            length (int): The number of train segments in the route.
-            fill_colour (str): The fill colour used for the route.
-            is_selected (bool): Whether the route should use the selected
-            outline.
-            parallel_offset (float): Perpendicular offset used for double
-            routes.
-        """
-        dx = x2 - x1
-        dy = y2 - y1
-        distance = math.hypot(dx, dy)
-        if distance == 0:
-            return
-
-        unit_x = dx / distance
-        unit_y = dy / distance
-
-        city_padding = ROUTE_CITY_PADDING
-        start_x = x1 + unit_x * city_padding
-        start_y = y1 + unit_y * city_padding
-        end_x = x2 - unit_x * city_padding
-        end_y = y2 - unit_y * city_padding
-
-        usable_dx = end_x - start_x
-        usable_dy = end_y - start_y
-        usable_distance = math.hypot(usable_dx, usable_dy)
-        if usable_distance == 0:
-            return
-
-        gap = min(8.0, max(3.0, usable_distance * 0.03))
-        segment_length = max(12.0, (usable_distance - gap * (length - 1)) / length)
-        perpendicular_x = -unit_y
-        perpendicular_y = unit_x
-        start_x += perpendicular_x * parallel_offset
-        start_y += perpendicular_y * parallel_offset
-        end_x += perpendicular_x * parallel_offset
-        end_y += perpendicular_y * parallel_offset
-        segment_half_width = 5.0
-        halo_half_width = segment_half_width + ROUTE_HALO_WIDTH
-        selected_halo_half_width = segment_half_width + SELECTED_ROUTE_HALO_WIDTH
-        outline = SELECTED_ROUTE_OUTLINE if is_selected else ROUTE_OUTLINE
-        outline_width = 1
-
-        for index in range(length):
-            offset = index * (segment_length + gap)
-            segment_start_x = start_x + unit_x * offset
-            segment_start_y = start_y + unit_y * offset
-            segment_end_x = segment_start_x + unit_x * segment_length
-            segment_end_y = segment_start_y + unit_y * segment_length
-
-            points = [
-                segment_start_x + perpendicular_x * segment_half_width,
-                segment_start_y + perpendicular_y * segment_half_width,
-                segment_end_x + perpendicular_x * segment_half_width,
-                segment_end_y + perpendicular_y * segment_half_width,
-                segment_end_x - perpendicular_x * segment_half_width,
-                segment_end_y - perpendicular_y * segment_half_width,
-                segment_start_x - perpendicular_x * segment_half_width,
-                segment_start_y - perpendicular_y * segment_half_width,
-            ]
-            halo_points = [
-                segment_start_x + perpendicular_x * halo_half_width,
-                segment_start_y + perpendicular_y * halo_half_width,
-                segment_end_x + perpendicular_x * halo_half_width,
-                segment_end_y + perpendicular_y * halo_half_width,
-                segment_end_x - perpendicular_x * halo_half_width,
-                segment_end_y - perpendicular_y * halo_half_width,
-                segment_start_x - perpendicular_x * halo_half_width,
-                segment_start_y - perpendicular_y * halo_half_width,
-            ]
-            if is_selected:
-                selected_halo_points = [
-                    segment_start_x + perpendicular_x * selected_halo_half_width,
-                    segment_start_y + perpendicular_y * selected_halo_half_width,
-                    segment_end_x + perpendicular_x * selected_halo_half_width,
-                    segment_end_y + perpendicular_y * selected_halo_half_width,
-                    segment_end_x - perpendicular_x * selected_halo_half_width,
-                    segment_end_y - perpendicular_y * selected_halo_half_width,
-                    segment_start_x - perpendicular_x * selected_halo_half_width,
-                    segment_start_y - perpendicular_y * selected_halo_half_width,
-                ]
-                self.canvas.create_polygon(
-                    selected_halo_points,
-                    fill=SELECTED_ROUTE_OUTLINE,
-                    outline=SELECTED_ROUTE_OUTLINE,
-                    width=1,
-                )
-            self.canvas.create_polygon(
-                halo_points,
-                fill=ROUTE_HALO,
-                outline=ROUTE_HALO,
-                width=1,
-            )
-            self.canvas.create_polygon(
-                points,
-                fill=fill_colour,
-                outline=outline,
-                width=outline_width,
-            )
+    def _on_route_selected(self) -> None:
+        """Refresh dependent UI sections after the board selects a route."""
+        self._refresh_route_summary()
+        self._refresh_buttons()
+        self._draw_board()
 
     def _claim_route(self) -> None:
         """
@@ -1441,108 +1227,6 @@ class MainWindow:
             str: The user-facing ticket label.
         """
         return f"{ticket.from_city.name} to {ticket.to_city.name} ({ticket.points} pts)"
-
-    def _route_colour(self, route) -> str:
-        """
-        Return the colour used to draw a route.
-
-        Claimed routes use a shared claimed-route colour. Unclaimed routes use
-        their route requirement colour.
-
-        Args:
-            route (Route): The route being drawn.
-
-        Returns:
-            str: The route colour as a hex colour string.
-        """
-        if route.claimed_by is not None:
-            return CLAIMED_ROUTE_COLOUR
-
-        return ROUTE_COLOURS[route.colour_requirement]
-
-    def _distance_to_segment(
-        self,
-        px: float,
-        py: float,
-        x1: float,
-        y1: float,
-        x2: float,
-        y2: float,
-        *,
-        parallel_offset: float = 0.0,
-    ) -> float:
-        """
-        Calculate the distance from a point to a route segment.
-
-        Args:
-            px (float): The point x coordinate.
-            py (float): The point y coordinate.
-            x1 (float): The segment start x coordinate.
-            y1 (float): The segment start y coordinate.
-            x2 (float): The segment end x coordinate.
-            y2 (float): The segment end y coordinate.
-            parallel_offset (float): Perpendicular route offset to account for
-            double-route drawing.
-
-        Returns:
-            float: The shortest distance from the point to the segment.
-        """
-        dx = x2 - x1
-        dy = y2 - y1
-        if dx == 0 and dy == 0:
-            return ((px - x1) ** 2 + (py - y1) ** 2) ** 0.5
-
-        distance = math.hypot(dx, dy)
-        perpendicular_x = -dy / distance
-        perpendicular_y = dx / distance
-        x1 += perpendicular_x * parallel_offset
-        y1 += perpendicular_y * parallel_offset
-        x2 += perpendicular_x * parallel_offset
-        y2 += perpendicular_y * parallel_offset
-        dx = x2 - x1
-        dy = y2 - y1
-
-        t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)))
-        nearest_x = x1 + t * dx
-        nearest_y = y1 + t * dy
-        return ((px - nearest_x) ** 2 + (py - nearest_y) ** 2) ** 0.5
-
-    def _route_parallel_offsets(self) -> dict[int, float]:
-        """
-        Calculate drawing offsets for parallel routes.
-
-        Returns:
-            dict[int, float]: A mapping from route object identity to the
-            perpendicular offset used when drawing and hit-testing that route.
-        """
-        route_indexes = {id(route): index for index, route in enumerate(self.game.board.routes)}
-        offsets: dict[int, float] = {}
-
-        for index, route in enumerate(self.game.board.routes):
-            parallel_route = route.parallel_route
-            if parallel_route is None:
-                continue
-
-            parallel_index = route_indexes.get(id(parallel_route))
-            if parallel_index is None:
-                continue
-
-            parallel_offset = 5.0 + (ROUTE_HALO_WIDTH / 2.0)
-            offsets[id(route)] = -parallel_offset if index < parallel_index else parallel_offset
-
-        return offsets
-
-    def _load_board_background_image(self) -> tk.PhotoImage | None:
-        """
-        Load the board background image asset.
-
-        Returns:
-            tk.PhotoImage | None: The loaded background image, or None if the
-            asset is missing.
-        """
-        if not BACKGROUND_MAP_PATH.exists():
-            return None
-        return tk.PhotoImage(file=str(BACKGROUND_MAP_PATH))
 
     def _load_train_card_images(self) -> dict[Colour, tk.PhotoImage]:
         """

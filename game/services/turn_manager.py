@@ -1,0 +1,137 @@
+"""Service for turn progression, final round handling, and final scoring."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from game.cards.longest_path_bonus_card import LongestPathBonusCard
+from game.enums import GamePhase
+from game.models.turn import Turn
+from game.services.score_calculator import ScoreCalculator
+
+if TYPE_CHECKING:
+    from game.models.game import Game
+    from game.models.player import Player
+
+
+class TurnManager:
+    """Manage high-level turn progression and end-game state transitions."""
+
+    def check_end_game_trigger(self, game: "Game") -> bool:
+        """Check whether the current player has triggered the end game."""
+        current_player = game.players[game.current_player_index]
+        return current_player.get_remaining_train_pieces() <= 2
+
+    def start_final_round(self, game: "Game", trigger_player: "Player") -> None:
+        """Start the final round of the game."""
+        game.final_round_triggered_by = trigger_player
+        game.phase = GamePhase.FINAL_ROUND
+        game.final_round_turns_remaining = len(game.players)
+
+    def end_turn(self, game: "Game") -> dict[str, object]:
+        """End the current player's turn and advance the game state."""
+        self._validate_can_end_turn(game)
+
+        finished_player = game.current_turn.current_player
+        was_in_final_round = game.phase == GamePhase.FINAL_ROUND
+        final_round_started = False
+
+        if game.phase == GamePhase.IN_PROGRESS and self.check_end_game_trigger(game):
+            self.start_final_round(game, finished_player)
+            final_round_started = True
+
+        if was_in_final_round:
+            final_round_summary = self._process_final_round_turn(game, finished_player)
+            if final_round_summary is not None:
+                return final_round_summary
+
+        next_player = self._move_to_next_player(game)
+        game.last_turn_summary = {
+            "finished_player": finished_player,
+            "next_player": next_player,
+            "final_round_started": final_round_started,
+            "game_finished": False,
+            "winner": None,
+        }
+        return dict(game.last_turn_summary)
+
+    def advance_turn(self, game: "Game") -> None:
+        """Advance the game to the next player's turn."""
+        if game.phase == GamePhase.FINAL_ROUND and game.final_round_turns_remaining > 0:
+            game.final_round_turns_remaining -= 1
+
+        self._move_to_next_player(game)
+
+    def is_final_round_complete(self, game: "Game") -> bool:
+        """Check whether the final round is complete."""
+        return (
+            game.phase == GamePhase.FINAL_ROUND
+            and game.final_round_turns_remaining <= 0
+        )
+
+    def calculate_final_scores(self, game: "Game") -> None:
+        """Calculate and apply final scores for all players."""
+        score_calculator = ScoreCalculator()
+        bonus_winners = score_calculator.calculate_longest_path_bonus(
+            game.players,
+            game.board,
+        )
+
+        for player in game.players:
+            ticket_score = score_calculator.calculate_destination_ticket_score(
+                player,
+                game.board,
+            )
+            player.scoring_marker.add_points(ticket_score)
+
+        LongestPathBonusCard().award_to(bonus_winners)
+
+    def determine_winner(self, game: "Game") -> "Player":
+        """Determine the winner of the game."""
+        return ScoreCalculator().determine_winner(game.players, game.board)
+
+    def _validate_can_end_turn(self, game: "Game") -> None:
+        """Validate that the current turn is allowed to end."""
+        if game.current_turn is None:
+            raise ValueError("Cannot end a turn when no current turn exists.")
+
+        if game.current_turn.has_pending_destination_ticket_selection():
+            raise ValueError("Destination ticket selection must be completed before ending the turn.")
+
+        if game.phase == GamePhase.SETUP:
+            raise ValueError("Cannot end turns manually during setup.")
+
+        if game.phase == GamePhase.FINISHED:
+            raise ValueError("The game is already finished.")
+
+    def _process_final_round_turn(
+        self,
+        game: "Game",
+        finished_player: "Player",
+    ) -> dict[str, object] | None:
+        """Process final-round countdown and finish the game when needed."""
+        if game.final_round_turns_remaining > 0:
+            game.final_round_turns_remaining -= 1
+
+        if game.final_round_turns_remaining > 0:
+            return None
+
+        self.calculate_final_scores(game)
+        game.winner = self.determine_winner(game)
+        game.phase = GamePhase.FINISHED
+        game.current_turn = None
+        game.last_turn_summary = {
+            "finished_player": finished_player,
+            "next_player": None,
+            "final_round_started": False,
+            "game_finished": True,
+            "winner": game.winner,
+        }
+        return dict(game.last_turn_summary)
+
+    def _move_to_next_player(self, game: "Game") -> "Player":
+        """Move the current turn to the next player and return that player."""
+        game.current_player_index = (game.current_player_index + 1) % len(game.players)
+        next_player = game.players[game.current_player_index]
+        game.current_turn = Turn(current_player=next_player)
+        return next_player

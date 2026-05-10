@@ -38,49 +38,6 @@ class Player:
     destination_tickets: list[DestinationTicketCard] = field(default_factory=list)
     remaining_train_pieces: int = 17
 
-    def has_enough_matching_cards(
-        self,
-        route: "Route",
-        chosen_cards: list[TrainCarCard],
-        chosen_colour: "Colour",
-    ) -> bool:
-        """Check whether the player has enough matching cards to claim a route.
-
-        Args:
-            route (Route): The route the player wants to claim.
-            chosen_cards (list[TrainCarCard]): The train car cards selected by the
-                player.
-            chosen_colour (Colour): The colour chosen to claim the route.
-
-        Returns:
-            bool: True if the player has enough valid matching cards, otherwise
-            False.
-        """
-        if len(chosen_cards) != route.length:
-            return False
-
-        # A player must choose a real colour family to claim a route.
-        # Locomotives support that chosen colour, but are not themselves the chosen colour.
-        if chosen_colour == Colour.LOCOMOTIVE:
-            return False
-
-        if not route.accepts_colour(chosen_colour):
-            return False
-
-        # Ensure every selected card is actually in the player's hand.
-        hand_copy = list(self.hand)
-        for card in chosen_cards:
-            if card not in hand_copy:
-                return False
-            hand_copy.remove(card)
-
-        # Every selected card must either match the chosen colour
-        # or be a locomotive wildcard.
-        for card in chosen_cards:
-            if not (card.matches(chosen_colour) or card.matches(Colour.LOCOMOTIVE)):
-                return False
-
-        return True
 
     def remove_cards(self, cards: list[TrainCarCard]) -> None:
         """Remove train car cards from the player's hand.

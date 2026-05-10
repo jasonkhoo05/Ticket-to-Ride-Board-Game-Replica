@@ -99,7 +99,32 @@ class RouteClaimValidator:
             bool: True if the selected cards can pay for the route, otherwise
             False.
         """
-        return player.has_enough_matching_cards(route, chosen_cards, chosen_colour)
+        # return player.has_enough_matching_cards(route, chosen_cards, chosen_colour)
+        if len(chosen_cards) != route.length:
+            return False
+
+        # A player must choose a real colour family to claim a route.
+        # Locomotives support that chosen colour, but are not themselves the chosen colour.
+        if chosen_colour == Colour.LOCOMOTIVE:
+            return False
+
+        if not route.accepts_colour(chosen_colour):
+            return False
+
+        # Ensure every selected card is actually in the player's hand.
+        hand_copy = list(player.hand)
+        for card in chosen_cards:
+            if card not in hand_copy:
+                return False
+            hand_copy.remove(card)
+
+        # Every selected card must either match the chosen colour
+        # or be a locomotive wildcard.
+        for card in chosen_cards:
+            if not (card.matches(chosen_colour) or card.matches(Colour.LOCOMOTIVE)):
+                return False
+
+        return True
 
     def validate_enough_train_pieces(self, player: "Player", route: "Route") -> bool:
         """

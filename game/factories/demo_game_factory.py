@@ -14,6 +14,120 @@ from game.models.route import Route
 from game.ui.board_layout import BoardLayout
 
 
+CityMap = dict[str, City]
+RouteSpec = tuple[int, Colour, str, str]
+RouteGroupSpec = tuple[RouteSpec, ...]
+TicketSpec = tuple[str, str, int]
+
+
+CITY_POSITIONS: dict[str, tuple[int, int]] = {
+    "Regents park": (280, 100),
+    "King's Cross": (520, 90),
+    "Baker Street": (80, 235),
+    "Hyde Park": (55, 450),
+    "British Museum": (430, 250),
+    "The Charterhouse": (760, 150),
+    "St Paul's": (780, 270),
+    "Brick Lane": (1010, 140),
+    "Tower of London": (1100, 370),
+    "Globe Theatre": (790, 430),
+    "Elephant & Castle": (800, 610),
+    "Waterloo": (545, 470),
+    "Big Ben": (420, 600),
+    "Buckingham Palace": (220, 600),
+    "Trafalgar Square": (400, 480),
+    "Covent Garden": (470, 365),
+    "Piccadilly Circus": (235, 355),
+}
+
+
+ROUTE_GROUP_SPECS: tuple[RouteGroupSpec, ...] = (
+    ((2, Colour.BLUE, "Regents park", "Baker Street"),),
+    ((3, Colour.GREEN, "Regents park", "King's Cross"),),
+    ((3, Colour.YELLOW, "Regents park", "British Museum"),),
+    ((4, Colour.BLACK, "Baker Street", "Hyde Park"),),
+    ((4, Colour.GRAY, "Baker Street", "Piccadilly Circus"),),
+    ((4, Colour.ORANGE, "Baker Street", "British Museum"),),
+    ((2, Colour.BLACK, "King's Cross", "British Museum"),),
+    ((3, Colour.PINK, "King's Cross", "The Charterhouse"),),
+    (
+        (1, Colour.GRAY, "Covent Garden", "British Museum"),
+        (1, Colour.GRAY, "Covent Garden", "British Museum"),
+    ),
+    ((4, Colour.BLUE, "British Museum", "The Charterhouse"),),
+    ((2, Colour.GRAY, "British Museum", "Piccadilly Circus"),),
+    ((1, Colour.BLACK, "The Charterhouse", "St Paul's"),),
+    ((3, Colour.GREEN, "The Charterhouse", "Brick Lane"),),
+    ((3, Colour.ORANGE, "Brick Lane", "St Paul's"),),
+    ((3, Colour.BLUE, "Brick Lane", "Tower of London"),),
+    (
+        (1, Colour.GRAY, "St Paul's", "Globe Theatre"),
+        (1, Colour.GRAY, "St Paul's", "Globe Theatre"),
+    ),
+    ((3, Colour.YELLOW, "St Paul's", "Tower of London"),),
+    ((3, Colour.GRAY, "Globe Theatre", "Tower of London"),),
+    ((2, Colour.PINK, "Globe Theatre", "Waterloo"),),
+    ((2, Colour.GREEN, "Globe Theatre", "Elephant & Castle"),),
+    ((2, Colour.ORANGE, "Elephant & Castle", "Waterloo"),),
+    ((3, Colour.YELLOW, "Elephant & Castle", "Big Ben"),),
+    ((3, Colour.BLACK, "Elephant & Castle", "Tower of London"),),
+    ((1, Colour.BLUE, "Waterloo", "Big Ben"),),
+    ((2, Colour.GRAY, "Waterloo", "Trafalgar Square"),),
+    ((1, Colour.GRAY, "Big Ben", "Trafalgar Square"),),
+    ((2, Colour.GREEN, "Big Ben", "Buckingham Palace"),),
+    (
+        (1, Colour.YELLOW, "Buckingham Palace", "Hyde Park"),
+        (1, Colour.ORANGE, "Buckingham Palace", "Hyde Park"),
+    ),
+    ((2, Colour.GRAY, "Buckingham Palace", "Trafalgar Square"),),
+    ((2, Colour.PINK, "Buckingham Palace", "Piccadilly Circus"),),
+    (
+        (1, Colour.ORANGE, "Piccadilly Circus", "Trafalgar Square"),
+        (1, Colour.BLUE, "Piccadilly Circus", "Trafalgar Square"),
+    ),
+    (
+        (1, Colour.GREEN, "Piccadilly Circus", "Covent Garden"),
+        (1, Colour.YELLOW, "Piccadilly Circus", "Covent Garden"),
+    ),
+    (
+        (1, Colour.BLACK, "Trafalgar Square", "Covent Garden"),
+        (1, Colour.PINK, "Trafalgar Square", "Covent Garden"),
+    ),
+    (
+        (3, Colour.GRAY, "Covent Garden", "St Paul's"),
+        (3, Colour.GRAY, "Covent Garden", "St Paul's"),
+    ),
+    (
+        (2, Colour.GRAY, "Piccadilly Circus", "Hyde Park"),
+        (2, Colour.GRAY, "Piccadilly Circus", "Hyde Park"),
+    ),
+)
+
+
+DESTINATION_TICKET_SPECS: tuple[TicketSpec, ...] = (
+    ("Regents park", "Tower of London", 6),
+    ("King's Cross", "Elephant & Castle", 5),
+    ("Baker Street", "Brick Lane", 4),
+    ("Hyde Park", "St Paul's", 4),
+    ("British Museum", "Big Ben", 3),
+    ("The Charterhouse", "Waterloo", 4),
+    ("St Paul's", "Buckingham Palace", 5),
+    ("Brick Lane", "Piccadilly Circus", 6),
+    ("Tower of London", "Hyde Park", 7),
+    ("Globe Theatre", "Regents park", 5),
+    ("Elephant & Castle", "King's Cross", 5),
+    ("Waterloo", "Baker Street", 4),
+    ("Big Ben", "The Charterhouse", 5),
+    ("Buckingham Palace", "Brick Lane", 6),
+    ("Trafalgar Square", "Tower of London", 4),
+    ("Covent Garden", "Hyde Park", 3),
+    ("Piccadilly Circus", "St Paul's", 4),
+    ("Regents park", "Globe Theatre", 5),
+    ("British Museum", "Elephant & Castle", 4),
+    ("King's Cross", "Buckingham Palace", 5),
+)
+
+
 @dataclass(frozen=True, slots=True)
 class DemoGameSetup:
     """
@@ -23,6 +137,7 @@ class DemoGameSetup:
     been created. It keeps the gameplay model and UI layout information together
     so the UI can render the board and interact with the game state.
     """
+
     game: Game
     board_layout: BoardLayout
 
@@ -36,264 +151,162 @@ class DemoGameFactory:
     The generated game is intended to be used by the UI as a ready-to-run
     starting state rather than being built manually in the interface code.
     """
+
     def create(self) -> DemoGameSetup:
         """
         Create and return a complete demo game setup.
 
-        The method defines the city positions for the UI, creates matching City
-        objects, builds the route network, creates two demo players, prepares the
-        destination ticket deck, assigns the board data to the game, and deals
-        the initial cards and destination tickets.
-
         Returns:
             DemoGameSetup: The created game state together with its board layout.
         """
-        board_layout = BoardLayout(
-            width=1200,
-            height=760,
-            city_positions={
-                "Regents park": (280, 100),
-                "King's Cross": (520, 90),
-                "Baker Street": (80, 235),
-                "Hyde Park": (55, 450),
-                "British Museum": (430, 250),
-                "The Charterhouse": (760, 150),
-                "St Paul's": (780, 270),
-                "Brick Lane": (1010, 140),          
-                "Tower of London": (1100, 370),
-                "Globe Theatre": (790, 430),
-                "Elephant & Castle": (800, 610),
-                "Waterloo": (545, 470),
-                "Big Ben": (420, 600),
-                "Buckingham Palace": (220, 600),
-                "Trafalgar Square": (400, 480),
-                "Covent Garden": (470, 365),
-                "Piccadilly Circus": (235, 355),
-            },
-        )
+        board_layout = self._create_board_layout()
+        cities = self._create_cities(board_layout)
+        routes = self._create_routes(cities)
+        game = self._create_game(cities, routes)
 
-        cities = {name: City(name) for name in board_layout.city_positions}
-
-        hyde_park_buckingham_yellow = Route(
-            1,
-            Colour.YELLOW,
-            cities["Buckingham Palace"],
-            cities["Hyde Park"],
-        )
-        hyde_park_buckingham_orange = Route(
-            1,
-            Colour.ORANGE,
-            cities["Buckingham Palace"],
-            cities["Hyde Park"],
-        )
-
-        hyde_park_buckingham_yellow.parallel_route = hyde_park_buckingham_orange
-        hyde_park_buckingham_orange.parallel_route = hyde_park_buckingham_yellow
-
-        
-        piccadilly_circus_hyde_park_gray1 = Route(
-            2, 
-            Colour.GRAY,
-            cities["Piccadilly Circus"],
-            cities["Hyde Park"],
-        )
-
-        piccadilly_circus_hyde_park_gray2 = Route(
-            2, 
-            Colour.GRAY,
-            cities["Piccadilly Circus"],
-            cities["Hyde Park"],
-        )
-
-        piccadilly_circus_hyde_park_gray2.parallel_route = piccadilly_circus_hyde_park_gray1
-        piccadilly_circus_hyde_park_gray1.parallel_route = piccadilly_circus_hyde_park_gray2
-
-
-        piccadilly_circus_trafalgar_square_orange = Route(
-            1,
-            Colour.ORANGE,
-            cities["Piccadilly Circus"],
-            cities["Trafalgar Square"],
-        )
-
-        piccadilly_circus_trafalgar_square_blue = Route(
-            1,
-            Colour.BLUE,
-            cities["Piccadilly Circus"],
-            cities["Trafalgar Square"],
-        )
-
-        piccadilly_circus_trafalgar_square_orange.parallel_route = piccadilly_circus_trafalgar_square_blue
-        piccadilly_circus_trafalgar_square_blue.parallel_route = piccadilly_circus_trafalgar_square_orange
-
-
-        trafalgar_square_covent_garden_black = Route(
-            1,
-            Colour.BLACK,
-            cities["Trafalgar Square"],
-            cities["Covent Garden"],
-        )
-
-        trafalgar_square_covent_garden_pink = Route(
-            1,
-            Colour.PINK,
-            cities["Trafalgar Square"],
-            cities["Covent Garden"],
-        )
-
-        trafalgar_square_covent_garden_black.parallel_route = trafalgar_square_covent_garden_pink
-        trafalgar_square_covent_garden_pink.parallel_route = trafalgar_square_covent_garden_black   
-
-
-        piccadilly_circus_covent_garden_green = Route(
-            1,
-            Colour.GREEN,
-            cities["Piccadilly Circus"],
-            cities["Covent Garden"],
-        )
-
-        piccadilly_circus_covent_garden_yellow = Route(
-            1,
-            Colour.YELLOW,
-            cities["Piccadilly Circus"],
-            cities["Covent Garden"],
-        )
-
-        piccadilly_circus_covent_garden_green.parallel_route = piccadilly_circus_covent_garden_yellow
-        piccadilly_circus_covent_garden_yellow.parallel_route = piccadilly_circus_covent_garden_green
-
-        covent_garden_st_pauls_gray1 = Route(
-            3,
-            Colour.GRAY,
-            cities["Covent Garden"],
-            cities["St Paul's"],
-        )
-
-        covent_garden_st_pauls_gray2 = Route(
-            3,
-            Colour.GRAY,
-            cities["Covent Garden"],
-            cities["St Paul's"],
-        )
-
-        covent_garden_st_pauls_gray1.parallel_route = covent_garden_st_pauls_gray2
-        covent_garden_st_pauls_gray2.parallel_route = covent_garden_st_pauls_gray1
-
-        covent_garden_british_museum_gray1 = Route(
-            1,
-            Colour.GRAY,
-            cities["Covent Garden"],
-            cities["British Museum"],
-        )
-
-        covent_garden_british_museum_gray2 = Route(
-            1,
-            Colour.GRAY,
-            cities["Covent Garden"],
-            cities["British Museum"],
-        )
-
-        covent_garden_british_museum_gray1.parallel_route = covent_garden_british_museum_gray2
-        covent_garden_british_museum_gray2.parallel_route = covent_garden_british_museum_gray1
-
-        st_pauls_globe_theatre_gray1 = Route(
-            1,
-            Colour.GRAY,
-            cities["St Paul's"],
-            cities["Globe Theatre"],
-        )
-
-        st_pauls_globe_theatre_gray2 = Route(
-            1,
-            Colour.GRAY,
-            cities["St Paul's"],
-            cities["Globe Theatre"],
-        )
-
-        st_pauls_globe_theatre_gray1.parallel_route = st_pauls_globe_theatre_gray2
-        st_pauls_globe_theatre_gray2.parallel_route = st_pauls_globe_theatre_gray1
-
-
-        routes = [
-            Route(2, Colour.BLUE, cities["Regents park"], cities["Baker Street"]),
-            Route(3, Colour.GREEN, cities["Regents park"], cities["King's Cross"]),
-            Route(3, Colour.YELLOW, cities["Regents park"], cities["British Museum"]),
-            Route(4, Colour.BLACK, cities["Baker Street"], cities["Hyde Park"]),
-            Route(4, Colour.GRAY, cities["Baker Street"], cities["Piccadilly Circus"]),
-            Route(4, Colour.ORANGE, cities["Baker Street"], cities["British Museum"]),
-            Route(2, Colour.BLACK, cities["King's Cross"], cities["British Museum"]),
-            Route(3, Colour.PINK, cities["King's Cross"], cities["The Charterhouse"]),
-            covent_garden_british_museum_gray1,
-            covent_garden_british_museum_gray2,
-            Route(4, Colour.BLUE, cities["British Museum"], cities["The Charterhouse"]),
-            Route(2, Colour.GRAY, cities["British Museum"], cities["Piccadilly Circus"]),
-            Route(1, Colour.BLACK, cities["The Charterhouse"], cities["St Paul's"]),
-            Route(3, Colour.GREEN, cities["The Charterhouse"], cities["Brick Lane"]),
-            Route(3, Colour.ORANGE, cities["Brick Lane"], cities["St Paul's"]),
-            Route(3, Colour.BLUE, cities["Brick Lane"], cities["Tower of London"]),
-            st_pauls_globe_theatre_gray1,
-            st_pauls_globe_theatre_gray2,
-            Route(3, Colour.YELLOW, cities["St Paul's"], cities["Tower of London"]),
-            Route(3, Colour.GRAY, cities["Globe Theatre"], cities["Tower of London"]),
-            Route(2, Colour.PINK, cities["Globe Theatre"], cities["Waterloo"]),
-            Route(2, Colour.GREEN, cities["Globe Theatre"], cities["Elephant & Castle"]),
-            Route(2, Colour.ORANGE, cities["Elephant & Castle"], cities["Waterloo"]),
-            Route(3, Colour.YELLOW, cities["Elephant & Castle"], cities["Big Ben"]),
-            Route(3, Colour.BLACK, cities["Elephant & Castle"], cities["Tower of London"]),
-            Route(1, Colour.BLUE, cities["Waterloo"], cities["Big Ben"]),
-            Route(2, Colour.GRAY, cities["Waterloo"], cities["Trafalgar Square"]),
-            Route(1, Colour.GRAY, cities["Big Ben"], cities["Trafalgar Square"]),
-            Route(2, Colour.GREEN, cities["Big Ben"], cities["Buckingham Palace"]),
-            hyde_park_buckingham_yellow,
-            hyde_park_buckingham_orange,
-            Route(2, Colour.GRAY, cities["Buckingham Palace"], cities["Trafalgar Square"]),
-            Route(2, Colour.PINK, cities["Buckingham Palace"], cities["Piccadilly Circus"]),
-            piccadilly_circus_trafalgar_square_orange,
-            piccadilly_circus_trafalgar_square_blue,
-            piccadilly_circus_covent_garden_green,
-            piccadilly_circus_covent_garden_yellow,
-            trafalgar_square_covent_garden_black,
-            trafalgar_square_covent_garden_pink,
-            covent_garden_st_pauls_gray1,
-            covent_garden_st_pauls_gray2,
-            piccadilly_circus_hyde_park_gray1,
-            piccadilly_circus_hyde_park_gray2,
-        ]
-
-        player = Player(name="Player 1", piece_colour=Colour.BLUE)
-        other_player = Player(name="Player 2", piece_colour=Colour.BLACK)
-
-        tickets = DestinationTicketDeck(
-            cards=[
-                DestinationTicketCard(cities["Regents park"], cities["Tower of London"], 6),
-                DestinationTicketCard(cities["King's Cross"], cities["Elephant & Castle"], 5),
-                DestinationTicketCard(cities["Baker Street"], cities["Brick Lane"], 4),
-                DestinationTicketCard(cities["Hyde Park"], cities["St Paul's"], 4),
-                DestinationTicketCard(cities["British Museum"], cities["Big Ben"], 3),
-                DestinationTicketCard(cities["The Charterhouse"], cities["Waterloo"], 4),
-                DestinationTicketCard(cities["St Paul's"], cities["Buckingham Palace"], 5),
-                DestinationTicketCard(cities["Brick Lane"], cities["Piccadilly Circus"], 6),
-                DestinationTicketCard(cities["Tower of London"], cities["Hyde Park"], 7),
-                DestinationTicketCard(cities["Globe Theatre"], cities["Regents park"], 5),
-                DestinationTicketCard(cities["Elephant & Castle"], cities["King's Cross"], 5),
-                DestinationTicketCard(cities["Waterloo"], cities["Baker Street"], 4),
-                DestinationTicketCard(cities["Big Ben"], cities["The Charterhouse"], 5),
-                DestinationTicketCard(cities["Buckingham Palace"], cities["Brick Lane"], 6),
-                DestinationTicketCard(cities["Trafalgar Square"], cities["Tower of London"], 4),
-                DestinationTicketCard(cities["Covent Garden"], cities["Hyde Park"], 3),
-                DestinationTicketCard(cities["Piccadilly Circus"], cities["St Paul's"], 4),
-                DestinationTicketCard(cities["Regents park"], cities["Globe Theatre"], 5),
-                DestinationTicketCard(cities["British Museum"], cities["Elephant & Castle"], 4),
-                DestinationTicketCard(cities["King's Cross"], cities["Buckingham Palace"], 5),
-            ]
-        )
-        tickets.shuffle()
-
-        game = Game(players=[player, other_player], destination_ticket_deck=tickets, phase=GamePhase.SETUP)
-        game.board.cities = list(cities.values())
-        game.board.routes = routes
         self._deal_initial_state(game)
         return DemoGameSetup(game=game, board_layout=board_layout)
+
+    def _create_board_layout(self) -> BoardLayout:
+        """
+        Create the board layout used by the UI.
+
+        Returns:
+            BoardLayout: The board layout containing city coordinates.
+        """
+        return BoardLayout(
+            width=1200,
+            height=760,
+            city_positions=dict(CITY_POSITIONS),
+        )
+
+    def _create_cities(self, board_layout: BoardLayout) -> CityMap:
+        """
+        Create City objects from the board layout names.
+
+        Args:
+            board_layout (BoardLayout): The layout containing city names.
+
+        Returns:
+            CityMap: A dictionary mapping city names to City objects.
+        """
+        return {name: City(name) for name in board_layout.city_positions}
+
+    def _create_routes(self, cities: CityMap) -> list[Route]:
+        """
+        Create all routes used by the demo game.
+
+        Args:
+            cities (CityMap): The cities that route endpoints refer to.
+
+        Returns:
+            list[Route]: The full route network for the board.
+        """
+        routes: list[Route] = []
+
+        for route_group in ROUTE_GROUP_SPECS:
+            if len(route_group) == 1:
+                routes.append(self._create_route(cities, route_group[0]))
+            else:
+                routes.extend(self._create_parallel_routes(cities, route_group))
+
+        return routes
+
+    def _create_route(self, cities: CityMap, route_spec: RouteSpec) -> Route:
+        """
+        Create a single route from a route specification.
+
+        Args:
+            cities (CityMap): The available city objects.
+            route_spec (RouteSpec): The route length, colour, and city names.
+
+        Returns:
+            Route: The created route.
+        """
+        length, colour, city_a_name, city_b_name = route_spec
+        return Route(
+            length,
+            colour,
+            cities[city_a_name],
+            cities[city_b_name],
+        )
+
+    def _create_parallel_routes(
+        self,
+        cities: CityMap,
+        route_group: RouteGroupSpec,
+    ) -> list[Route]:
+        """
+        Create linked parallel routes from a group of two route specifications.
+
+        Args:
+            cities (CityMap): The available city objects.
+            route_group (RouteGroupSpec): Two route specifications that form a
+                parallel route pair.
+
+        Returns:
+            list[Route]: The two created routes with their parallel references
+                assigned.
+        """
+        first_route = self._create_route(cities, route_group[0])
+        second_route = self._create_route(cities, route_group[1])
+
+        first_route.parallel_route = second_route
+        second_route.parallel_route = first_route
+        return [first_route, second_route]
+
+    def _create_players(self) -> list[Player]:
+        """
+        Create the demo players.
+
+        Returns:
+            list[Player]: The players used in the demo game.
+        """
+        return [
+            Player(name="Player 1", piece_colour=Colour.BLUE),
+            Player(name="Player 2", piece_colour=Colour.BLACK),
+        ]
+
+    def _create_destination_ticket_deck(
+        self,
+        cities: CityMap,
+    ) -> DestinationTicketDeck:
+        """
+        Create and shuffle the destination ticket deck.
+
+        Args:
+            cities (CityMap): The cities referenced by the destination tickets.
+
+        Returns:
+            DestinationTicketDeck: The shuffled destination ticket deck.
+        """
+        cards = [
+            DestinationTicketCard(cities[start], cities[end], points)
+            for start, end, points in DESTINATION_TICKET_SPECS
+        ]
+        deck = DestinationTicketDeck(cards=cards)
+        deck.shuffle()
+        return deck
+
+    def _create_game(self, cities: CityMap, routes: list[Route]) -> Game:
+        """
+        Create the game object and assign its board data.
+
+        Args:
+            cities (CityMap): The cities on the board.
+            routes (list[Route]): The routes on the board.
+
+        Returns:
+            Game: The created game with players, tickets, cities, and routes.
+        """
+        game = Game(
+            players=self._create_players(),
+            destination_ticket_deck=self._create_destination_ticket_deck(cities),
+            phase=GamePhase.SETUP,
+        )
+        game.board.cities = list(cities.values())
+        game.board.routes = routes
+        return game
 
     def _deal_initial_state(self, game: Game) -> None:
         """
@@ -307,10 +320,11 @@ class DemoGameFactory:
             game (Game): The game whose initial player and card state will be set.
 
         Returns:
-            None
+            None.
         """
         game.train_car_deck.reveal_initial_face_up()
 
         for player in game.players:
             player.hand.extend(game.train_car_deck.deal_initial_cards(4))
+
         game.begin_initial_destination_ticket_selection()

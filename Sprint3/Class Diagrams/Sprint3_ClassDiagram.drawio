@@ -1,4 +1,4 @@
-<mxfile host="app.diagrams.net" pages="5">
+<mxfile host="app.diagrams.net" pages="6">
   <diagram id="EeDDkhaV_ySMMTM5qdKd" name="Sprint 2 Class Diagram">
     <mxGraphModel dx="2828" dy="1486" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
@@ -863,10 +863,13 @@
     </mxGraphModel>
   </diagram>
   <diagram name="Sprint 3 Class Diagram" id="AJeq_N67osL0C73IF3VV">
-    <mxGraphModel dx="1304" dy="548" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="3132" dy="1985" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-0" />
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-1" parent="LqDqNLLIf-w0D7NXbTA7-0" />
+        <mxCell id="get21ZFwzs5QxHTnE-uJ-0" parent="LqDqNLLIf-w0D7NXbTA7-1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#FFE6CC;strokeColor=#6c8ebf;" value="" vertex="1">
+          <mxGeometry height="610" width="840" x="850" y="1820" as="geometry" />
+        </mxCell>
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-2" parent="LqDqNLLIf-w0D7NXbTA7-1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=50;tabHeight=20;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#999999;strokeColor=#6c8ebf;" value="" vertex="1">
           <mxGeometry height="210" width="780" x="2190" y="250" as="geometry" />
         </mxCell>
@@ -1794,6 +1797,341 @@
             <mxPoint x="389" y="870" as="sourcePoint" />
             <mxPoint x="260" y="870" as="targetPoint" />
           </mxGeometry>
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-0" parent="LqDqNLLIf-w0D7NXbTA7-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;br&gt;RouteClaimRule" vertex="1">
+          <mxGeometry height="144" width="346" x="1088" y="1840" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-1" parent="zdnmvveL1UgsOKazK92o-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="None" vertex="1">
+          <mxGeometry height="44" width="346" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-2" parent="zdnmvveL1UgsOKazK92o-0" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="346" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-3" parent="zdnmvveL1UgsOKazK92o-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ is_valid_payment(player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool" vertex="1">
+          <mxGeometry height="52" width="346" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-4" parent="LqDqNLLIf-w0D7NXbTA7-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="StandardRouteClaimRule " vertex="1">
+          <mxGeometry height="130" width="346" x="878" y="2152" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-5" parent="zdnmvveL1UgsOKazK92o-4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="None" vertex="1">
+          <mxGeometry height="44" width="346" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-6" parent="zdnmvveL1UgsOKazK92o-4" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="346" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-7" parent="zdnmvveL1UgsOKazK92o-4" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ is_valid_payment(player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool" vertex="1">
+          <mxGeometry height="52" width="346" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-8" parent="LqDqNLLIf-w0D7NXbTA7-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="FerryRouteClaimRule  " vertex="1">
+          <mxGeometry height="240" width="346" x="1308" y="2152" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-9" parent="zdnmvveL1UgsOKazK92o-8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;- required_locomotives: int&lt;/div&gt;&lt;div&gt;- substitute_cards_per_locomotive: int = 3&lt;/div&gt;" vertex="1">
+          <mxGeometry height="44" width="346" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-10" parent="zdnmvveL1UgsOKazK92o-8" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="346" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-11" parent="zdnmvveL1UgsOKazK92o-8" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;+ is_valid_payment(player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool&lt;/div&gt;&lt;div&gt;- count_locomotive_cards(chosen_cards: list[TrainCarCard]): int&lt;/div&gt;&lt;div&gt;- count_matching_colour_cards(chosen_cards: list[TrainCarCard], chosen_colour: Colour): int&lt;/div&gt;&lt;div&gt;- calculate_missing_required_locomotives(chosen_cards: list[TrainCarCard]): int&lt;/div&gt;&lt;div&gt;- has_enough_substitute_cards(chosen_cards: list[TrainCarCard], missing_locomotives: int): bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="162" width="346" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-12" edge="1" parent="LqDqNLLIf-w0D7NXbTA7-1" source="zdnmvveL1UgsOKazK92o-4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;endArrow=block;endFill=0;endSize=13;" target="zdnmvveL1UgsOKazK92o-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1428.5" y="2262" as="sourcePoint" />
+            <mxPoint x="1268" y="2022" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-13" edge="1" parent="LqDqNLLIf-w0D7NXbTA7-1" source="zdnmvveL1UgsOKazK92o-8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;endArrow=block;endFill=0;endSize=13;" target="zdnmvveL1UgsOKazK92o-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1498" y="2248" as="sourcePoint" />
+            <mxPoint x="1708" y="2072" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-14" edge="1" parent="LqDqNLLIf-w0D7NXbTA7-1" source="LqDqNLLIf-w0D7NXbTA7-39" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;startSize=8;endSize=8;endArrow=blockThin;endFill=1;" target="zdnmvveL1UgsOKazK92o-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="760" y="1912" as="sourcePoint" />
+            <mxPoint x="857" y="1852" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-15" connectable="0" parent="zdnmvveL1UgsOKazK92o-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="has" vertex="1">
+          <mxGeometry relative="1" x="-0.336" y="-3" as="geometry">
+            <mxPoint x="-16" y="17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-16" connectable="0" parent="zdnmvveL1UgsOKazK92o-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8016" y="-1" as="geometry">
+            <mxPoint x="-12" y="-12" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-17" connectable="0" parent="zdnmvveL1UgsOKazK92o-14" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.6957" y="1" as="geometry">
+            <mxPoint x="-12" y="23" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zdnmvveL1UgsOKazK92o-18" parent="LqDqNLLIf-w0D7NXbTA7-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=90;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1236" y="1730" as="geometry" />
+        </mxCell>
+        <mxCell id="get21ZFwzs5QxHTnE-uJ-1" parent="LqDqNLLIf-w0D7NXbTA7-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=11;" value="rules" vertex="1">
+          <mxGeometry height="10" width="40" x="860" y="1820" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="Ferry extension" id="Bhbb67gziPJpIrgyzB2H">
+    <mxGraphModel dx="3132" dy="1985" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="Ke_5vDRMI5frvF3VTPrd-0" />
+        <mxCell id="Ke_5vDRMI5frvF3VTPrd-1" parent="Ke_5vDRMI5frvF3VTPrd-0" />
+        <mxCell id="OuupDBs6c3bgkO9WOaRS-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="Route" vertex="1">
+          <mxGeometry height="220" width="260" x="73" y="610" as="geometry" />
+        </mxCell>
+        <mxCell id="OuupDBs6c3bgkO9WOaRS-1" parent="OuupDBs6c3bgkO9WOaRS-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;&lt;div&gt;&lt;div&gt;- length: int&lt;/div&gt;&lt;div&gt;- colour_requirement: Colour&lt;/div&gt;&lt;div&gt;- city_a: City&lt;/div&gt;&lt;div&gt;- city_b: City&lt;/div&gt;&lt;div&gt;- claimed_by: Player | None&lt;/div&gt;&lt;div&gt;- parallel_route: Route | None&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="114" width="260" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="OuupDBs6c3bgkO9WOaRS-2" parent="OuupDBs6c3bgkO9WOaRS-0" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="260" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="OuupDBs6c3bgkO9WOaRS-3" parent="OuupDBs6c3bgkO9WOaRS-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;+ is_available(self): bool&lt;/div&gt;&lt;div&gt;+ accepts_colour(self, chosen_colour: Colour): bool&lt;/div&gt;&lt;div&gt;+ claim_by(self, player: Player): None&lt;/div&gt;" vertex="1">
+          <mxGeometry height="72" width="260" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="ZP7l7Jr69QoXYCah3dj2-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="RouteClaimValidator" vertex="1">
+          <mxGeometry height="200" width="430" x="-12" y="960" as="geometry" />
+        </mxCell>
+        <mxCell id="ZP7l7Jr69QoXYCah3dj2-1" parent="ZP7l7Jr69QoXYCah3dj2-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="none" vertex="1">
+          <mxGeometry height="26" width="430" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="ZP7l7Jr69QoXYCah3dj2-2" parent="ZP7l7Jr69QoXYCah3dj2-0" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="430" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ZP7l7Jr69QoXYCah3dj2-3" parent="ZP7l7Jr69QoXYCah3dj2-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ can_claim(self, player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour, game: Game): bool&lt;br&gt;+ validate_route_available(self, route: Route): bool&lt;br&gt;+ validate_enough_cards(self, player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool&lt;br&gt;+ validate_enough_train_pieces(self, player: Player, route: Route): bool&lt;br&gt;+ validate_turn_not_used(self, turn: Turn): bool&lt;br&gt;+ validate_double_route_rule(self, route: Route, player: Player, game: Game): bool" vertex="1">
+          <mxGeometry height="140" width="430" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sRX1-4biAqtJyTd-KAmD-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="DemoGameFactory" vertex="1">
+          <mxGeometry height="280" width="346" x="30" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="sRX1-4biAqtJyTd-KAmD-1" parent="sRX1-4biAqtJyTd-KAmD-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="None" vertex="1">
+          <mxGeometry height="44" width="346" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="sRX1-4biAqtJyTd-KAmD-2" parent="sRX1-4biAqtJyTd-KAmD-0" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="346" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="sRX1-4biAqtJyTd-KAmD-3" parent="sRX1-4biAqtJyTd-KAmD-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ create(self): DemoGameSetup&lt;br&gt;&lt;div&gt;- _create_board_layout(): BoardLayout&lt;/div&gt;&lt;div&gt;- _create_cities(board_layout: BoardLayout): dict[str, City]&lt;/div&gt;&lt;div&gt;- _create_routes(cities: dict[str, City]): list[Route]&lt;/div&gt;&lt;div&gt;- _create_route(cities: dict[str, City], route_spec: RouteSpec): Route&lt;/div&gt;&lt;div&gt;- _create_parallel_routes(cities: dict[str, City], route_group: RouteGroupSpec): list[Route]&lt;/div&gt;&lt;div&gt;- _create_players(): list[Player]&lt;/div&gt;&lt;div&gt;- _create_destination_ticket_deck(cities: dict[str, City]): DestinationTicketDeck&lt;/div&gt;&lt;div&gt;- _create_game(cities: dict[str, City], routes: list[Route]): Game&lt;/div&gt;&lt;div&gt;- _deal_initial_state(game: Game): None&lt;/div&gt;" vertex="1">
+          <mxGeometry height="202" width="346" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="Hexx8whi1k9UwLW-W8X2-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=30;" value="Before" vertex="1">
+          <mxGeometry height="80" width="130" x="-57" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="C0rjs5Z_C6WLlsSg21cV-0" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" source="sRX1-4biAqtJyTd-KAmD-3" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;startSize=8;endSize=8;endArrow=blockThin;endFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="OuupDBs6c3bgkO9WOaRS-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="200" y="490" as="sourcePoint" />
+            <mxPoint x="1143" y="511" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C0rjs5Z_C6WLlsSg21cV-1" connectable="0" parent="C0rjs5Z_C6WLlsSg21cV-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="creates" vertex="1">
+          <mxGeometry relative="1" x="-0.336" y="-3" as="geometry">
+            <mxPoint x="-20" y="17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C0rjs5Z_C6WLlsSg21cV-2" connectable="0" parent="C0rjs5Z_C6WLlsSg21cV-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8016" y="-1" as="geometry">
+            <mxPoint x="-12" y="-6" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="C0rjs5Z_C6WLlsSg21cV-3" connectable="0" parent="C0rjs5Z_C6WLlsSg21cV-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="0...*" vertex="1">
+          <mxGeometry relative="1" x="0.6957" y="1" as="geometry">
+            <mxPoint x="-24" y="4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="STe7gMnIfji_o2NOyuaO-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=90;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="180" y="530" as="geometry" />
+        </mxCell>
+        <mxCell id="L_Mb3w-n25NGMgWY5brc-0" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" source="ZP7l7Jr69QoXYCah3dj2-0" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;startSize=8;endSize=8;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="OuupDBs6c3bgkO9WOaRS-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1330" y="790" as="sourcePoint" />
+            <mxPoint x="260" y="910" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="anrWcMbzoEZgTmKyJpSn-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=30;" value="After" vertex="1">
+          <mxGeometry height="80" width="130" x="512" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="lJPX6PtJMHfx6BS9zlc0-0" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" style="endArrow=none;html=1;rounded=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="500" y="1170" as="sourcePoint" />
+            <mxPoint x="500" y="90" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="W_z3LyMi9r1dxXo6Yyou-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="shape=note;size=20;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="DemoGameFactory creates all route objects during game setup." vertex="1">
+          <mxGeometry height="110" width="210" x="-250" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="shape=note;size=20;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="RouteClaimValidator uses Route when checking whether a player can claim a route." vertex="1">
+          <mxGeometry height="110" width="210" x="-260" y="1005" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-1" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="Route" vertex="1">
+          <mxGeometry height="260" width="315" x="607.5" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-2" parent="uqmacryJRo1Lmj2Cvd2F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;&lt;div&gt;&lt;div&gt;- length: int&lt;/div&gt;&lt;div&gt;- colour_requirement: Colour&lt;/div&gt;&lt;div&gt;- city_a: City&lt;/div&gt;&lt;div&gt;- city_b: City&lt;/div&gt;&lt;div&gt;- claimed_by: Player | None&lt;/div&gt;&lt;div&gt;- parallel_route: Route | None&lt;br&gt;&lt;span style=&quot;background-color: rgb(255, 255, 102);&quot;&gt;- claim_rule: RouteClaimRule&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="114" width="315" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-3" parent="uqmacryJRo1Lmj2Cvd2F-1" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="315" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-4" parent="uqmacryJRo1Lmj2Cvd2F-1" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;+ is_available(self): bool&lt;/div&gt;&lt;div&gt;+ accepts_colour(self, chosen_colour: Colour): bool&lt;/div&gt;&lt;div&gt;+ claim_by(self, player: Player): None&lt;br&gt;&lt;span style=&quot;background-color: rgb(255, 255, 102);&quot;&gt;+ can_be_claimed_with(self, player: Player, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="112" width="315" y="148" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-5" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="RouteClaimValidator" vertex="1">
+          <mxGeometry height="200" width="430" x="550" y="1120" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-6" parent="uqmacryJRo1Lmj2Cvd2F-5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="none" vertex="1">
+          <mxGeometry height="26" width="430" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-7" parent="uqmacryJRo1Lmj2Cvd2F-5" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="430" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-8" parent="uqmacryJRo1Lmj2Cvd2F-5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ can_claim(self, player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour, game: Game): bool&lt;br&gt;+ validate_route_available(self, route: Route): bool&lt;br&gt;+ validate_enough_cards(self, player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool&lt;br&gt;+ validate_enough_train_pieces(self, player: Player, route: Route): bool&lt;br&gt;+ validate_turn_not_used(self, turn: Turn): bool&lt;br&gt;+ validate_double_route_rule(self, route: Route, player: Player, game: Game): bool" vertex="1">
+          <mxGeometry height="140" width="430" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-9" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="DemoGameFactory" vertex="1">
+          <mxGeometry height="300" width="346" x="592" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-10" parent="uqmacryJRo1Lmj2Cvd2F-9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="None" vertex="1">
+          <mxGeometry height="44" width="346" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-11" parent="uqmacryJRo1Lmj2Cvd2F-9" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="346" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-12" parent="uqmacryJRo1Lmj2Cvd2F-9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ create(self): DemoGameSetup&lt;br&gt;&lt;div&gt;- _create_board_layout(): BoardLayout&lt;/div&gt;&lt;div&gt;- _create_cities(board_layout: BoardLayout): dict[str, City]&lt;/div&gt;&lt;div&gt;- _create_routes(cities: dict[str, City]): list[Route]&lt;/div&gt;&lt;div&gt;- _create_route(cities: dict[str, City], route_spec: RouteSpec): Route&lt;/div&gt;&lt;div&gt;- _create_parallel_routes(cities: dict[str, City], route_group: RouteGroupSpec): list[Route]&lt;/div&gt;&lt;div&gt;- _create_players(): list[Player]&lt;/div&gt;&lt;div&gt;- _create_destination_ticket_deck(cities: dict[str, City]): DestinationTicketDeck&lt;/div&gt;&lt;div&gt;- _create_game(cities: dict[str, City], routes: list[Route]): Game&lt;/div&gt;&lt;div&gt;- _deal_initial_state(game: Game): None&lt;br&gt;&lt;span style=&quot;background-color: rgb(255, 255, 102);&quot;&gt;- _create_claim_rule(route_spec: RouteSpec): RouteClaimRule&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="222" width="346" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-13" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" source="uqmacryJRo1Lmj2Cvd2F-12" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;startSize=8;endSize=8;endArrow=blockThin;endFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="uqmacryJRo1Lmj2Cvd2F-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="762" y="600" as="sourcePoint" />
+            <mxPoint x="1705" y="621" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-14" connectable="0" parent="uqmacryJRo1Lmj2Cvd2F-13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="creates" vertex="1">
+          <mxGeometry relative="1" x="-0.336" y="-3" as="geometry">
+            <mxPoint x="-20" y="17" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-15" connectable="0" parent="uqmacryJRo1Lmj2Cvd2F-13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8016" y="-1" as="geometry">
+            <mxPoint x="-12" y="-6" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-16" connectable="0" parent="uqmacryJRo1Lmj2Cvd2F-13" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="0...*" vertex="1">
+          <mxGeometry relative="1" x="0.6957" y="1" as="geometry">
+            <mxPoint x="-26" y="4" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-17" parent="Ke_5vDRMI5frvF3VTPrd-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=90;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="742" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="uqmacryJRo1Lmj2Cvd2F-18" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" source="uqmacryJRo1Lmj2Cvd2F-5" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;startSize=8;endSize=8;endArrow=open;endFill=0;dashed=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" target="uqmacryJRo1Lmj2Cvd2F-1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1892" y="900" as="sourcePoint" />
+            <mxPoint x="822" y="1020" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="aM_rhgFhhw8mjTGf-cA4-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;br&gt;RouteClaimRule" vertex="1">
+          <mxGeometry height="144" width="346" x="1240" y="788" as="geometry" />
+        </mxCell>
+        <mxCell id="aM_rhgFhhw8mjTGf-cA4-1" parent="aM_rhgFhhw8mjTGf-cA4-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="None" vertex="1">
+          <mxGeometry height="44" width="346" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="aM_rhgFhhw8mjTGf-cA4-2" parent="aM_rhgFhhw8mjTGf-cA4-0" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="346" y="84" as="geometry" />
+        </mxCell>
+        <mxCell id="aM_rhgFhhw8mjTGf-cA4-3" parent="aM_rhgFhhw8mjTGf-cA4-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ is_valid_payment(player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool" vertex="1">
+          <mxGeometry height="52" width="346" y="92" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="shape=note;size=20;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="New attributes and methods are highlighted in yellow" vertex="1">
+          <mxGeometry height="110" width="210" x="642" y="130" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-5" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="StandardRouteClaimRule " vertex="1">
+          <mxGeometry height="130" width="346" x="1030" y="1100" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-6" parent="t7xtBrHBdn7paFqUdQJk-5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="None" vertex="1">
+          <mxGeometry height="44" width="346" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-7" parent="t7xtBrHBdn7paFqUdQJk-5" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="346" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-8" parent="t7xtBrHBdn7paFqUdQJk-5" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ is_valid_payment(player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool" vertex="1">
+          <mxGeometry height="52" width="346" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-9" parent="Ke_5vDRMI5frvF3VTPrd-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="FerryRouteClaimRule  " vertex="1">
+          <mxGeometry height="240" width="346" x="1460" y="1100" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-10" parent="t7xtBrHBdn7paFqUdQJk-9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;- required_locomotives: int&lt;/div&gt;&lt;div&gt;- substitute_cards_per_locomotive: int = 3&lt;/div&gt;" vertex="1">
+          <mxGeometry height="44" width="346" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-11" parent="t7xtBrHBdn7paFqUdQJk-9" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="346" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="t7xtBrHBdn7paFqUdQJk-12" parent="t7xtBrHBdn7paFqUdQJk-9" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="&lt;div&gt;+ is_valid_payment(player: Player, route: Route, chosen_cards: list[TrainCarCard], chosen_colour: Colour): bool&lt;/div&gt;&lt;div&gt;- count_locomotive_cards(chosen_cards: list[TrainCarCard]): int&lt;/div&gt;&lt;div&gt;- count_matching_colour_cards(chosen_cards: list[TrainCarCard], chosen_colour: Colour): int&lt;/div&gt;&lt;div&gt;- calculate_missing_required_locomotives(chosen_cards: list[TrainCarCard]): int&lt;/div&gt;&lt;div&gt;- has_enough_substitute_cards(chosen_cards: list[TrainCarCard], missing_locomotives: int): bool&lt;/div&gt;" vertex="1">
+          <mxGeometry height="162" width="346" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="wXJ0zh0DOepVnx82ykks-0" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" source="t7xtBrHBdn7paFqUdQJk-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;endArrow=block;endFill=0;endSize=13;" target="aM_rhgFhhw8mjTGf-cA4-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1580.5" y="1210" as="sourcePoint" />
+            <mxPoint x="1420" y="970" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wXJ0zh0DOepVnx82ykks-1" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" source="t7xtBrHBdn7paFqUdQJk-9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;endArrow=block;endFill=0;endSize=13;" target="aM_rhgFhhw8mjTGf-cA4-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1650" y="1196" as="sourcePoint" />
+            <mxPoint x="1860" y="1020" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wXJ0zh0DOepVnx82ykks-2" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" source="uqmacryJRo1Lmj2Cvd2F-1" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;startSize=8;endSize=8;endArrow=blockThin;endFill=1;" target="aM_rhgFhhw8mjTGf-cA4-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1020" y="650" as="sourcePoint" />
+            <mxPoint x="1020" y="800" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wXJ0zh0DOepVnx82ykks-3" connectable="0" parent="wXJ0zh0DOepVnx82ykks-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="has" vertex="1">
+          <mxGeometry relative="1" x="-0.336" y="-3" as="geometry">
+            <mxPoint x="32" y="-23" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wXJ0zh0DOepVnx82ykks-4" connectable="0" parent="wXJ0zh0DOepVnx82ykks-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8016" y="-1" as="geometry">
+            <mxPoint x="-12" y="-21" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wXJ0zh0DOepVnx82ykks-5" connectable="0" parent="wXJ0zh0DOepVnx82ykks-2" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="0.6957" y="1" as="geometry">
+            <mxPoint x="38" y="-19" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="wXJ0zh0DOepVnx82ykks-6" parent="Ke_5vDRMI5frvF3VTPrd-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1080" y="840" as="geometry" />
+        </mxCell>
+        <mxCell id="dj0qA_Bn_o09xv39kNHC-0" edge="1" parent="Ke_5vDRMI5frvF3VTPrd-1" source="uqmacryJRo1Lmj2Cvd2F-9" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;fontSize=12;startSize=8;endSize=8;endArrow=blockThin;endFill=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" target="aM_rhgFhhw8mjTGf-cA4-0">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1190" y="590" as="sourcePoint" />
+            <mxPoint x="1507" y="590" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dj0qA_Bn_o09xv39kNHC-1" connectable="0" parent="dj0qA_Bn_o09xv39kNHC-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="creates" vertex="1">
+          <mxGeometry relative="1" x="-0.336" y="-3" as="geometry">
+            <mxPoint x="-64" y="-23" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dj0qA_Bn_o09xv39kNHC-2" connectable="0" parent="dj0qA_Bn_o09xv39kNHC-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.8016" y="-1" as="geometry">
+            <mxPoint x="-71" y="-11" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dj0qA_Bn_o09xv39kNHC-3" connectable="0" parent="dj0qA_Bn_o09xv39kNHC-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=12;" value="0...*" vertex="1">
+          <mxGeometry relative="1" x="0.6957" y="1" as="geometry">
+            <mxPoint x="26" y="98" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="dj0qA_Bn_o09xv39kNHC-4" parent="Ke_5vDRMI5frvF3VTPrd-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="1180" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="wZMCmpYjKpzEznsRlUu0-0" parent="Ke_5vDRMI5frvF3VTPrd-1" style="shape=note;size=20;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;" value="New classes are RouteClaimRule, StandardRouteClaimRule and&amp;nbsp;FerryRouteClaimRule" vertex="1">
+          <mxGeometry height="110" width="210" x="1610" y="870" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

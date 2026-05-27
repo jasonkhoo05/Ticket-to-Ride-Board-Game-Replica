@@ -83,10 +83,12 @@ class RouteClaimValidator:
         chosen_colour: Colour,
     ) -> bool:
         """
-        Check whether the player selected enough matching cards.
+        Check whether the selected cards can pay for the route.
 
-        This delegates to the player model, which checks route length, accepted
-        colours, and locomotive wildcard behaviour.
+        This method delegates card-payment validation to the route's claim
+        rule. Normal routes use StandardRouteClaimRule, while ferry routes use
+        FerryRouteClaimRule. This keeps special ferry logic out of the
+        validator and supports new route claim rules later.
 
         Args:
             player (Player): The player attempting the claim.
@@ -99,32 +101,7 @@ class RouteClaimValidator:
             bool: True if the selected cards can pay for the route, otherwise
             False.
         """
-        # return player.has_enough_matching_cards(route, chosen_cards, chosen_colour)
-        if len(chosen_cards) != route.length:
-            return False
-
-        # A player must choose a real colour family to claim a route.
-        # Locomotives support that chosen colour, but are not themselves the chosen colour.
-        if chosen_colour == Colour.LOCOMOTIVE:
-            return False
-
-        if not route.accepts_colour(chosen_colour):
-            return False
-
-        # Ensure every selected card is actually in the player's hand.
-        hand_copy = list(player.hand)
-        for card in chosen_cards:
-            if card not in hand_copy:
-                return False
-            hand_copy.remove(card)
-
-        # Every selected card must either match the chosen colour
-        # or be a locomotive wildcard.
-        for card in chosen_cards:
-            if not (card.matches(chosen_colour) or card.matches(Colour.LOCOMOTIVE)):
-                return False
-
-        return True
+        return route.can_be_claimed_with(player, chosen_cards, chosen_colour)
 
     def validate_enough_train_pieces(self, player: "Player", route: "Route") -> bool:
         """

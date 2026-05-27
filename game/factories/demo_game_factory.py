@@ -11,11 +11,16 @@ from game.models.city import City
 from game.models.game import Game
 from game.models.player import Player
 from game.models.route import Route
+from game.rules.route_claim_rule import (
+    FerryRouteClaimRule,
+    RouteClaimRule,
+    StandardRouteClaimRule,
+)
 from game.ui.board_layout import BoardLayout
 
 
 CityMap = dict[str, City]
-RouteSpec = tuple[int, Colour, str, str]
+RouteSpec = tuple[int, Colour, str, str] | tuple[int, Colour, str, str, int]
 RouteGroupSpec = tuple[RouteSpec, ...]
 TicketSpec = tuple[str, str, int]
 
@@ -92,6 +97,10 @@ ROUTE_GROUP_SPECS: tuple[RouteGroupSpec, ...] = (
     (
         (1, Colour.BLACK, "Trafalgar Square", "Covent Garden"),
         (1, Colour.PINK, "Trafalgar Square", "Covent Garden"),
+    ),
+    (
+        (3, Colour.BLUE, "Covent Garden", "Globe Theatre", 1),
+            
     ),
     (
         (3, Colour.GRAY, "Covent Garden", "St Paul's"),
@@ -218,18 +227,53 @@ class DemoGameFactory:
 
         Args:
             cities (CityMap): The available city objects.
-            route_spec (RouteSpec): The route length, colour, and city names.
+            route_spec (RouteSpec): The route length, colour, city names, and
+                optional number of required Locomotive symbols.
 
         Returns:
             Route: The created route.
         """
-        length, colour, city_a_name, city_b_name = route_spec
+        length, colour, city_a_name, city_b_name = route_spec[:4]
+
         return Route(
-            length,
-            colour,
-            cities[city_a_name],
-            cities[city_b_name],
+            length=length,
+            colour_requirement=colour,
+            city_a=cities[city_a_name],
+            city_b=cities[city_b_name],
+            claim_rule=self._create_claim_rule(route_spec),
         )
+    
+    def _create_claim_rule(self, route_spec: RouteSpec) -> RouteClaimRule:
+        """
+        Create the correct claim rule for a route specification.
+
+        Args:
+            route_spec (RouteSpec): The route specification. A fifth value
+                means the route is a ferry and stores the number of required
+                Locomotive symbols.
+
+        Returns:
+            RouteClaimRule: A standard or ferry route claim rule.
+        """
+        length = route_spec[0]
+        required_locomotives = self._get_required_locomotives(route_spec)
+
+        if required_locomotives < 0:
+            raise ValueError("A route cannot require a negative number of Locomotives.")
+
+        if required_locomotives > length:
+            raise ValueError("A route cannot require more Locomotives than its length.")
+
+        if required_locomotives == 0:
+            return StandardRouteClaimRule()
+
+        return FerryRouteClaimRule(required_locomotives=required_locomotives)
+
+    def _get_required_locomotives(self, route_spec: RouteSpec) -> int:
+        """Return the number of required Locomotives for a route specification."""
+        if len(route_spec) < 5:
+            return 0
+        return route_spec[4]
 
     def _create_parallel_routes(
         self,

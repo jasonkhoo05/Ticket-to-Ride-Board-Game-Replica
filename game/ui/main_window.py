@@ -1160,7 +1160,8 @@ class MainWindow:
         Determine the route claim colour from the selected route and cards.
 
         Fixed-colour routes use their route colour. Gray routes derive a colour
-        from the selected non-locomotive cards.
+        from the selected non-locomotive cards. Ferry routes also show their
+        required Locomotive payment rule in the route description.
 
         Returns:
             tuple[Colour | None, str]: The resolved claim colour, if any, and a
@@ -1176,28 +1177,189 @@ class MainWindow:
         selected_cards = self._selected_hand_cards()
         if route.colour_requirement != Colour.GRAY:
             route_colour = Colour[route.colour_requirement.name]
+
+            if self._is_ferry_route(route):
+                return route_colour, self._ferry_claim_status(
+                    route,
+                    route_colour,
+                    selected_cards,
+                )
+
             if not selected_cards:
-                return route_colour, f"Pick {route.length} {route_colour.name.title()} card(s) to claim this route."
+                return (
+                    route_colour,
+                    f"Pick {route.length} {route_colour.name.title()} card(s) "
+                    "to claim this route.",
+                )
 
             invalid_cards = [
-                card for card in selected_cards if card.colour not in {route_colour, Colour.LOCOMOTIVE}
+                card
+                for card in selected_cards
+                if card.colour not in {route_colour, Colour.LOCOMOTIVE}
             ]
             if invalid_cards:
-                return route_colour, f"Only {route_colour.name.title()} and locomotives work for this route."
+                return (
+                    route_colour,
+                    f"Only {route_colour.name.title()} and locomotives work "
+                    "for this route.",
+                )
 
             return route_colour, f"Ready to claim with {len(selected_cards)} selected card(s)."
 
         non_locomotives = {
-            card.colour for card in selected_cards if card.colour != Colour.LOCOMOTIVE
+            card.colour
+            for card in selected_cards
+            if card.colour != Colour.LOCOMOTIVE
         }
+
         if not selected_cards:
+            if self._is_ferry_route(route):
+                return None, "Ferry route: choose cards to determine the claim colour."
             return None, "Gray route: choose cards to determine the claim colour."
+
         if len(non_locomotives) == 1:
             derived_colour = next(iter(non_locomotives))
+
+            if self._is_ferry_route(route):
+                return derived_colour, self._ferry_claim_status(
+                    route,
+                    derived_colour,
+                    selected_cards,
+                )
+
             return derived_colour, f"Gray route will use {derived_colour.name.title()}."
+
         if len(non_locomotives) > 1:
-            return None, "Gray route cards must all match one colour, with locomotives as wilds."
+            if self._is_ferry_route(route):
+                return (
+                    None,
+                    "Ferry route substitute cards are allowed only after a "
+                    "claim colour is resolved.",
+                )
+            return (
+                None,
+                "Gray route cards must all match one colour, with locomotives as wilds.",
+            )
+
         return None, "Add at least one non-locomotive card to resolve a gray route colour."
+
+    def _is_ferry_route(self, route) -> bool:
+        """Check whether a route has required Locomotive symbols."""
+        return self._required_locomotive_count(route) > 0
+
+    def _required_locomotive_count(self, route) -> int:
+        """Return how many Locomotive cards are required by a route."""
+        claim_rule = getattr(route, "claim_rule", None)
+
+        try:
+            required_locomotives = int(
+                getattr(claim_rule, "required_locomotives", 0)
+            )
+        except (TypeError, ValueError):
+            return 0
+
+        return max(0, min(route.length, required_locomotives))
+
+    def _substitute_cards_per_locomotive(self, route) -> int:
+        """Return how many cards can replace one missing required Locomotive."""
+        claim_rule = getattr(route, "claim_rule", None)
+
+        try:
+            substitute_cards = int(
+                getattr(claim_rule, "substitute_cards_per_locomotive", 3)
+            )
+        except (TypeError, ValueError):
+            return 3
+
+        return max(1, substitute_cards)
+
+    def _ferry_claim_status(
+        self,
+        route,
+        route_colour: Colour,
+        selected_cards: list[TrainCarCard],
+    ) -> str:
+        """Return the sidebar status text for a ferry route claim."""
+        ferry_hint = self._ferry_route_claim_hint(route, route_colour)
+
+        if not selected_cards:
+            return ferry_hint
+
+        if route.can_be_claimed_with(
+            self._current_player(),
+            selected_cards,
+            route_colour,
+        ):
+            return f"Ready to claim. {ferry_hint}"
+
+        return f"{ferry_hint} Selected cards do not satisfy this yet."
+
+    def _ferry_route_claim_hint(self, route, route_colour: Colour) -> str:
+        """Build the payment description shown for a ferry route."""
+        required_locomotives = self._required_locomotive_count(route)
+        colour_spaces = max(0, route.length - required_locomotives)
+        substitute_cards = self._substitute_cards_per_locomotive(route)
+
+        colour_requirement = self._card_count_phrase(
+            colour_spaces,
+            route_colour.name.title(),
+        )
+        locomotive_requirement = self._card_count_phrase(
+            required_locomotives,
+            "Locomotive",
+        )
+
+        direct_requirement = self._join_claim_requirements(
+            [colour_requirement, locomotive_requirement]
+        )
+
+        substitute_requirement = self._join_claim_requirements(
+            [
+                colour_requirement,
+                f"any {substitute_cards} other cards",
+            ]
+        )
+
+        if required_locomotives == 1:
+            return f"This is a Ferry route. Play {direct_requirement}, or {substitute_requirement}."
+
+        return (
+            f"This is a Ferry route. Play {direct_requirement}. For each missing Locomotive, "
+            f"use any {substitute_cards} other cards instead."
+        )
+
+    def _card_count_phrase(self, count: int, card_name: str) -> str:
+        """Return a readable phrase for a number of required cards."""
+        if count <= 0:
+            return ""
+
+        if count == 1:
+            article = "an" if card_name[0].lower() in "aeiou" else "a"
+            return f"{article} {card_name} card"
+
+        return f"{count} {card_name} cards"
+
+    def _join_claim_requirements(self, requirements: list[str]) -> str:
+        """Join non-empty card requirement phrases for display."""
+        return " plus ".join(
+            requirement
+            for requirement in requirements
+            if requirement
+        )
+
+    def _claim_failure_message(self, route) -> str:
+        """Return a specific warning message for a failed route claim."""
+        if self._is_ferry_route(route):
+            if route.colour_requirement == Colour.GRAY:
+                return (
+                    "Select valid cards for the ferry route. Required "
+                    "Locomotives may be replaced by any 3 other cards each."
+                )
+
+            route_colour = Colour[route.colour_requirement.name]
+            return self._ferry_route_claim_hint(route, route_colour)
+
+        return "Select an available route and exactly enough matching cards for its length."
 
     def _record_history(self, message: str) -> None:
         """

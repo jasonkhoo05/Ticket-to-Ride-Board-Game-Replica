@@ -30,6 +30,10 @@ CLAIMED_ROUTE_COLOUR = "#ff0000"
 SELECTED_ROUTE_OUTLINE = "#d4af37"
 SELECTED_ROUTE_HALO_WIDTH = 5.0
 ROUTE_HIT_DISTANCE = 24.0
+FERRY_ICON_FILL = "#111111"
+FERRY_ICON_MAX_LENGTH = 26.0
+FERRY_ICON_MIN_LENGTH = 14.0
+FERRY_ICON_MAX_HEIGHT = 9.0
 
 ROUTE_COLOURS = {
     Colour.RED: "#d64545",
@@ -103,6 +107,7 @@ class BoardView:
                 x2,
                 y2,
                 route.length,
+                required_locomotives=self._required_locomotive_count(route),
                 fill_colour=self._route_colour(route),
                 is_selected=index == self.selected_route_index.get(),
                 parallel_offset=route_offsets.get(id(route), 0.0),
@@ -206,6 +211,7 @@ class BoardView:
         y2: float,
         length: int,
         *,
+        required_locomotives: int = 0,
         fill_colour: str,
         is_selected: bool,
         parallel_offset: float = 0.0,
@@ -238,12 +244,18 @@ class BoardView:
         start_x += perpendicular_x * parallel_offset
         start_y += perpendicular_y * parallel_offset
 
+        locomotive_segment_indexes = self._locomotive_segment_indexes(
+            length,
+            required_locomotives,
+        )
+
         for index in range(length):
             offset = index * (segment_length + gap)
             segment_start_x = start_x + unit_x * offset
             segment_start_y = start_y + unit_y * offset
             segment_end_x = segment_start_x + unit_x * segment_length
             segment_end_y = segment_start_y + unit_y * segment_length
+
             self._draw_single_segment(
                 segment_start_x,
                 segment_start_y,
@@ -254,6 +266,17 @@ class BoardView:
                 fill_colour=fill_colour,
                 is_selected=is_selected,
             )
+
+            if index in locomotive_segment_indexes:
+                self._draw_locomotive_icon(
+                    (segment_start_x + segment_end_x) / 2.0,
+                    (segment_start_y + segment_end_y) / 2.0,
+                    unit_x,
+                    unit_y,
+                    perpendicular_x,
+                    perpendicular_y,
+                    segment_length,
+                )
 
     def _draw_single_segment(
         self,
@@ -316,6 +339,158 @@ class BoardView:
             width=1,
         )
         self.canvas.create_polygon(points, fill=fill_colour, outline=outline, width=1)
+
+    def _draw_locomotive_icon(
+        self,
+        center_x: float,
+        center_y: float,
+        unit_x: float,
+        unit_y: float,
+        perpendicular_x: float,
+        perpendicular_y: float,
+        segment_length: float,
+    ) -> None:
+        """Draw a small Locomotive icon inside one ferry route space."""
+        icon_length = min(
+            FERRY_ICON_MAX_LENGTH,
+            max(FERRY_ICON_MIN_LENGTH, segment_length * 0.58),
+        )
+        icon_height = min(FERRY_ICON_MAX_HEIGHT, max(6.0, segment_length * 0.25))
+
+        self._draw_oriented_polygon(
+            center_x,
+            center_y,
+            unit_x,
+            unit_y,
+            perpendicular_x,
+            perpendicular_y,
+            [
+                (-0.45 * icon_length, -0.05 * icon_height),
+                (0.30 * icon_length, -0.05 * icon_height),
+                (0.43 * icon_length, 0.22 * icon_height),
+                (-0.45 * icon_length, 0.22 * icon_height),
+            ],
+            fill=FERRY_ICON_FILL,
+        )
+
+        self._draw_oriented_polygon(
+            center_x,
+            center_y,
+            unit_x,
+            unit_y,
+            perpendicular_x,
+            perpendicular_y,
+            [
+                (-0.38 * icon_length, -0.48 * icon_height),
+                (-0.08 * icon_length, -0.48 * icon_height),
+                (-0.08 * icon_length, -0.05 * icon_height),
+                (-0.38 * icon_length, -0.05 * icon_height),
+            ],
+            fill=FERRY_ICON_FILL,
+        )
+
+        self._draw_oriented_polygon(
+            center_x,
+            center_y,
+            unit_x,
+            unit_y,
+            perpendicular_x,
+            perpendicular_y,
+            [
+                (0.10 * icon_length, -0.38 * icon_height),
+                (0.23 * icon_length, -0.38 * icon_height),
+                (0.23 * icon_length, -0.05 * icon_height),
+                (0.10 * icon_length, -0.05 * icon_height),
+            ],
+            fill=FERRY_ICON_FILL,
+        )
+
+        wheel_radius = max(1.6, min(2.6, icon_height * 0.24))
+        for local_x in (-0.28 * icon_length, 0.0, 0.25 * icon_length):
+            wheel_x, wheel_y = self._local_to_canvas_point(
+                center_x,
+                center_y,
+                unit_x,
+                unit_y,
+                perpendicular_x,
+                perpendicular_y,
+                local_x,
+                0.34 * icon_height,
+            )
+            self.canvas.create_oval(
+                wheel_x - wheel_radius,
+                wheel_y - wheel_radius,
+                wheel_x + wheel_radius,
+                wheel_y + wheel_radius,
+                fill=FERRY_ICON_FILL,
+                outline=FERRY_ICON_FILL,
+            )
+
+    def _draw_oriented_polygon(
+        self,
+        center_x: float,
+        center_y: float,
+        unit_x: float,
+        unit_y: float,
+        perpendicular_x: float,
+        perpendicular_y: float,
+        local_points: list[tuple[float, float]],
+        *,
+        fill: str,
+    ) -> None:
+        """Draw a polygon using points relative to a route segment."""
+        points: list[float] = []
+
+        for local_x, local_y in local_points:
+            canvas_x, canvas_y = self._local_to_canvas_point(
+                center_x,
+                center_y,
+                unit_x,
+                unit_y,
+                perpendicular_x,
+                perpendicular_y,
+                local_x,
+                local_y,
+            )
+            points.extend([canvas_x, canvas_y])
+
+        self.canvas.create_polygon(points, fill=fill, outline=fill, width=1)
+
+    def _local_to_canvas_point(
+        self,
+        center_x: float,
+        center_y: float,
+        unit_x: float,
+        unit_y: float,
+        perpendicular_x: float,
+        perpendicular_y: float,
+        local_x: float,
+        local_y: float,
+    ) -> tuple[float, float]:
+        """Convert a local route-space point into a canvas coordinate."""
+        return (
+            center_x + unit_x * local_x + perpendicular_x * local_y,
+            center_y + unit_y * local_x + perpendicular_y * local_y,
+        )
+
+    def _locomotive_segment_indexes(
+        self,
+        route_length: int,
+        required_locomotives: int,
+    ) -> set[int]:
+        """Return route segment indexes that should display Locomotive icons."""
+        required_locomotives = max(0, min(route_length, required_locomotives))
+        if required_locomotives == 0:
+            return set()
+
+        start_index = max(0, (route_length - required_locomotives) // 2)
+        return set(range(start_index, start_index + required_locomotives))
+
+    def _required_locomotive_count(self, route) -> int:
+        """Return how many Locomotive icons should be drawn on a route."""
+        claim_rule = getattr(route, "claim_rule", None)
+        required_locomotives = getattr(claim_rule, "required_locomotives", 0)
+        return max(0, min(route.length, int(required_locomotives)))
 
     def _segment_polygon_points(
         self,

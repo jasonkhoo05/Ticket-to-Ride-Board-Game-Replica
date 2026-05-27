@@ -922,7 +922,11 @@ class MainWindow:
         if chosen_colour is None:
             messagebox.showwarning(
                 "Route not claimed",
-                "Select cards that resolve to one claim colour before claiming the route.",
+                (
+                    "Select valid cards for the route. Ferry routes require the "
+                    "correct colour cards plus the required Locomotive cards, or "
+                    "any 3 cards for each missing required Locomotive."
+                ),
             )
             return
 

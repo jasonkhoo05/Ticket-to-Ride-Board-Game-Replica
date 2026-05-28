@@ -863,7 +863,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="Sprint 3 Class Diagram" id="AJeq_N67osL0C73IF3VV">
-    <mxGraphModel dx="5523" dy="3336" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="1339" dy="463" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-0" />
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-1" parent="LqDqNLLIf-w0D7NXbTA7-0" />
@@ -1905,7 +1905,7 @@
         <mxCell id="hbmSm0rJPToPj8lV_Zu5-3" parent="hbmSm0rJPToPj8lV_Zu5-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ render_timers(players: list[Player]): None&lt;br&gt;+ update_display(): None&lt;br&gt;+ highlight_current_player(player: Player): None&lt;br&gt;+ show_timeout_message(player: Player): None" vertex="1">
           <mxGeometry height="122" width="220" y="68" as="geometry" />
         </mxCell>
-        <mxCell id="BjXLJ7Xdc21RyWkLq46g-0" parent="LqDqNLLIf-w0D7NXbTA7-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;fillColor=#0050ef;fontColor=#ffffff;strokeColor=#001DBC;" value="&lt;div&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/div&gt;TimerPhase" vertex="1">
+        <mxCell id="BjXLJ7Xdc21RyWkLq46g-0" parent="LqDqNLLIf-w0D7NXbTA7-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;fillColor=#0050ef;fontColor=#ffffff;strokeColor=#001DBC;" value="&lt;div&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/div&gt;TimerStatus" vertex="1">
           <mxGeometry height="112" width="160" x="2030" y="299" as="geometry" />
         </mxCell>
         <mxCell id="BjXLJ7Xdc21RyWkLq46g-1" parent="BjXLJ7Xdc21RyWkLq46g-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="READY&lt;br&gt;RUNNING&lt;br&gt;PAUSED&lt;br&gt;EXPIRED" vertex="1">
@@ -2864,7 +2864,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="Timer extension" id="gNALumRm9LFOY0KzPpep">
-    <mxGraphModel dx="4002" dy="1668" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="4727" dy="2780" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="Nze5S7-pctOEbMv1vJ07-0" />
         <mxCell id="Nze5S7-pctOEbMv1vJ07-1" parent="Nze5S7-pctOEbMv1vJ07-0" />
@@ -3327,7 +3327,7 @@
         <mxCell id="8c3I1c2gxq79vD0ppNrE-15" parent="8c3I1c2gxq79vD0ppNrE-12" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ render_timers(players: list[Player]): None&lt;br&gt;+ update_display(): None&lt;br&gt;+ highlight_current_player(player: Player): None&lt;br&gt;+ show_timeout_message(player: Player): None" vertex="1">
           <mxGeometry height="122" width="220" y="68" as="geometry" />
         </mxCell>
-        <mxCell id="qZ18wbEuoVQC8-muew1w-0" parent="Nze5S7-pctOEbMv1vJ07-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="&lt;div&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/div&gt;TimerPhase" vertex="1">
+        <mxCell id="qZ18wbEuoVQC8-muew1w-0" parent="Nze5S7-pctOEbMv1vJ07-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=40;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;" value="&lt;div&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/div&gt;TimerStatus" vertex="1">
           <mxGeometry height="112" width="160" x="1658" y="498" as="geometry" />
         </mxCell>
         <mxCell id="qZ18wbEuoVQC8-muew1w-1" parent="qZ18wbEuoVQC8-muew1w-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="READY&lt;br&gt;RUNNING&lt;br&gt;PAUSED&lt;br&gt;EXPIRED" vertex="1">

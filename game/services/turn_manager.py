@@ -20,7 +20,10 @@ class TurnManager:
     def check_end_game_trigger(self, game: "Game") -> bool:
         """Check whether the current player has triggered the end game."""
         current_player = game.players[game.current_player_index]
-        return current_player.get_remaining_train_pieces() <= 2
+        return (
+            game.is_player_active(current_player)
+            and current_player.get_remaining_train_pieces() <= 2
+        )
 
     def start_final_round(self, game: "Game", trigger_player: "Player") -> None:
         """Start the final round of the game."""
@@ -33,6 +36,7 @@ class TurnManager:
         self._validate_can_end_turn(game)
 
         finished_player = game.current_turn.current_player
+        game.timer_manager.pause_current_timer()
         was_in_final_round = game.phase == GamePhase.FINAL_ROUND
         final_round_started = False
 
@@ -46,6 +50,7 @@ class TurnManager:
                 return final_round_summary
 
         next_player = self._move_to_next_player(game)
+        self._start_timer_for_turn_player(game, next_player)
         game.last_turn_summary = {
             "finished_player": finished_player,
             "next_player": next_player,
@@ -60,7 +65,8 @@ class TurnManager:
         if game.phase == GamePhase.FINAL_ROUND and game.final_round_turns_remaining > 0:
             game.final_round_turns_remaining -= 1
 
-        self._move_to_next_player(game)
+        next_player = self._move_to_next_player(game)
+        self._start_timer_for_turn_player(game, next_player)
 
     def is_final_round_complete(self, game: "Game") -> bool:
         """Check whether the final round is complete."""
@@ -89,6 +95,12 @@ class TurnManager:
     def determine_winner(self, game: "Game") -> "Player":
         """Determine the winner of the game."""
         return ScoreCalculator().determine_winner(game.players, game.board)
+
+    def handle_timer_expiry(self, game: "Game") -> None:
+        """End the game if one of the player timers has expired."""
+        losing_player = game.timer_manager.get_losing_player()
+        if losing_player is not None:
+            game.handle_timer_timeout(losing_player)
 
     def _validate_can_end_turn(self, game: "Game") -> None:
         """Validate that the current turn is allowed to end."""
@@ -120,6 +132,7 @@ class TurnManager:
         game.winner = self.determine_winner(game)
         game.phase = GamePhase.FINISHED
         game.current_turn = None
+        game.timer_manager.pause_current_timer()
         game.last_turn_summary = {
             "finished_player": finished_player,
             "next_player": None,
@@ -130,8 +143,20 @@ class TurnManager:
         return dict(game.last_turn_summary)
 
     def _move_to_next_player(self, game: "Game") -> "Player":
-        """Move the current turn to the next player and return that player."""
-        game.current_player_index = (game.current_player_index + 1) % len(game.players)
-        next_player = game.players[game.current_player_index]
-        game.current_turn = Turn(current_player=next_player)
-        return next_player
+        """Move the current turn to the next active player and return that player."""
+        if not game.players:
+            raise ValueError("Cannot advance turn when there are no players.")
+
+        for _ in game.players:
+            game.current_player_index = (game.current_player_index + 1) % len(game.players)
+            next_player = game.players[game.current_player_index]
+            if game.is_player_active(next_player):
+                game.current_turn = Turn(current_player=next_player)
+                return next_player
+
+        raise ValueError("Cannot advance turn because no active players remain.")
+
+    def _start_timer_for_turn_player(self, game: "Game", player: "Player") -> None:
+        """Start the timer for the current player when the game is active."""
+        if game.phase in {GamePhase.IN_PROGRESS, GamePhase.FINAL_ROUND}:
+            game.timer_manager.switch_to_player(player)

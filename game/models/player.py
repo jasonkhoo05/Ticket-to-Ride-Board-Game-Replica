@@ -37,7 +37,20 @@ class Player:
     scoring_marker: ScoringMarker = field(default_factory=ScoringMarker)
     destination_tickets: list[DestinationTicketCard] = field(default_factory=list)
     remaining_train_pieces: int = 17
+    has_lost: bool = False
+    loss_reason: str | None = None
 
+    def mark_as_lost(self, reason: str) -> None:
+        """Mark the player as having lost the game.
+
+        Args:
+            reason (str): The reason the player lost.
+
+        Returns:
+            None.
+        """
+        self.has_lost = True
+        self.loss_reason = reason
 
     def remove_cards(self, cards: list[TrainCarCard]) -> None:
         """Remove train car cards from the player's hand.

@@ -863,7 +863,7 @@
     </mxGraphModel>
   </diagram>
   <diagram name="Sprint 3 Class Diagram" id="AJeq_N67osL0C73IF3VV">
-    <mxGraphModel dx="2762" dy="991" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="3305" dy="1370" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-0" />
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-1" parent="LqDqNLLIf-w0D7NXbTA7-0" />
@@ -2165,7 +2165,7 @@
         <mxCell id="2uTqmneMN3V-HZLuSoik-1" parent="LqDqNLLIf-w0D7NXbTA7-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=90;" value="" vertex="1">
           <mxGeometry height="10" width="10" x="2520" y="1760" as="geometry" />
         </mxCell>
-        <mxCell id="2uTqmneMN3V-HZLuSoik-3" parent="LqDqNLLIf-w0D7NXbTA7-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=11;" value="money" vertex="1">
+        <mxCell id="2uTqmneMN3V-HZLuSoik-3" parent="LqDqNLLIf-w0D7NXbTA7-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=11;" value="economy" vertex="1">
           <mxGeometry height="10" width="40" x="2620" y="1980" as="geometry" />
         </mxCell>
         <mxCell id="LKlmMK17c054xi47BOVz-0" parent="LqDqNLLIf-w0D7NXbTA7-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;fillColor=#0050EF;fontColor=#FFFFFF;" value="MoneyDisplayPanel" vertex="1">

@@ -17,6 +17,7 @@ from game.rules.route_claim_rule import (
     StandardRouteClaimRule,
 )
 from game.ui.board_layout import BoardLayout
+from game.timer.timer_manager import TimerManager
 
 
 CityMap = dict[str, City]
@@ -24,6 +25,7 @@ RouteSpec = tuple[int, Colour, str, str] | tuple[int, Colour, str, str, int]
 RouteGroupSpec = tuple[RouteSpec, ...]
 TicketSpec = tuple[str, str, int]
 
+TIMER_LIMIT_SECONDS = 15 * 60
 
 CITY_POSITIONS: dict[str, tuple[int, int]] = {
     "Regents park": (280, 100),
@@ -341,16 +343,33 @@ class DemoGameFactory:
             routes (list[Route]): The routes on the board.
 
         Returns:
-            Game: The created game with players, tickets, cities, and routes.
+            Game: The created game with players, tickets, cities, routes, and
+            player timers.
         """
+        players = self._create_players()
         game = Game(
-            players=self._create_players(),
+            players=players,
             destination_ticket_deck=self._create_destination_ticket_deck(cities),
             phase=GamePhase.SETUP,
+            timer_manager=self._create_timer_manager(players),
         )
         game.board.cities = list(cities.values())
         game.board.routes = routes
         return game
+
+    def _create_timer_manager(self, players: list[Player]) -> TimerManager:
+        """Create the timer manager for the demo game.
+
+        Args:
+            players (list[Player]): The players that need timers.
+
+        Returns:
+            TimerManager: The manager with one timer for each player.
+        """
+        return TimerManager.create_for_players(
+            players,
+            timer_limit_seconds=TIMER_LIMIT_SECONDS,
+        )
 
     def _deal_initial_state(self, game: Game) -> None:
         """

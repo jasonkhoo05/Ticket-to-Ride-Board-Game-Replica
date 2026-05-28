@@ -17,6 +17,7 @@ from game.services.destination_ticket_service import DestinationTicketService
 from game.services.route_claim_service import RouteClaimService
 from game.services.train_car_draw_service import TrainCarDrawService
 from game.services.turn_manager import TurnManager
+from game.timer.timer_manager import TimerManager
 
 if TYPE_CHECKING:
     from game.cards.train_car_card import TrainCarCard
@@ -62,6 +63,69 @@ class Game:
     initial_destination_ticket_minimum_keep: int = 2
     winner: Player | None = None
     last_turn_summary: dict[str, object] | None = None
+    timer_manager: TimerManager = field(default_factory=TimerManager)
+    timed_out_players: list[Player] = field(default_factory=list)
+
+    def handle_timer_timeout(self, player: Player) -> None:
+        """Handle a player losing because their timer reached zero.
+
+        Args:
+            player (Player): The player whose timer has expired.
+
+        Returns:
+            None.
+        """
+        if player not in self.timed_out_players:
+            self.timed_out_players.append(player)
+
+        player.mark_as_lost("Timer reached zero.")
+        self.timer_manager.pause_current_timer()
+        self.phase = GamePhase.FINISHED
+        self.current_turn = None
+        self.winner = self._choose_timeout_winner(player)
+        self.last_turn_summary = {
+            "finished_player": player,
+            "next_player": None,
+            "final_round_started": False,
+            "game_finished": True,
+            "winner": self.winner,
+            "timed_out_player": player,
+        }
+
+    def is_player_active(self, player: Player) -> bool:
+        """Check whether a player has not lost the game.
+
+        Args:
+            player (Player): The player to check.
+
+        Returns:
+            bool: True if the player is still active, otherwise False.
+        """
+        return not player.has_lost
+
+    def _choose_timeout_winner(self, timed_out_player: Player) -> Player | None:
+        """Choose the winner after a timer expiry.
+
+        Args:
+            timed_out_player (Player): The player who ran out of time.
+
+        Returns:
+            Player | None: The remaining active player with the highest score,
+            or None if no active player exists.
+        """
+        active_players = [
+            player
+            for player in self.players
+            if player is not timed_out_player and not player.has_lost
+        ]
+
+        if not active_players:
+            return None
+
+        return max(
+            active_players,
+            key=lambda player: player.scoring_marker.score,
+        )
 
     def claim_route(
         self,

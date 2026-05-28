@@ -15,6 +15,7 @@ from game.enums import Colour, GamePhase, TurnActionType
 from game.factories.demo_game_factory import DemoGameFactory
 from game.models.player import Player
 from game.ui.board_view import BoardView
+from game.ui.timer_display_panel import TimerDisplayPanel
 
 BACKGROUND_MAP_PATH = Path(__file__).resolve().parent.parent / "assets" / "backgroundmap.png"
 TRAIN_CARD_ASSET_DIR = Path(__file__).resolve().parent.parent / "assets" / "train_cards"
@@ -114,6 +115,8 @@ class MainWindow:
         self.selected_pending_ticket_indices: set[int] = set()
         self.pending_ticket_count = 0
         self.train_card_images = self._load_train_card_images()
+        self.timer_display_panel: TimerDisplayPanel | None = None
+        self.timer_update_job_id: object | None = None
 
         self._configure_styles()
         self._build_layout()
@@ -128,6 +131,7 @@ class MainWindow:
         else:
             self._record_history(f"{self._current_player().name}'s turn begins.")
         self._refresh_history()
+        self.start_timer_loop()
 
     def _configure_styles(self) -> None:
         """
@@ -198,6 +202,13 @@ class MainWindow:
         ttk.Label(self.player_summary, textvariable=self.status_text, wraplength=300, justify=tk.LEFT).pack(
             anchor=tk.W
         )
+
+        self.timer_display_panel = TimerDisplayPanel(
+            self.sidebar_content,
+            self.game.timer_manager,
+        )
+        self.timer_display_panel.pack(fill=tk.X, pady=(0, 12))
+        self.timer_display_panel.render_timers(self.game.players)
 
         self.history_section = ttk.LabelFrame(self.sidebar_content, text="History", padding=12)
         self.history_section.pack(fill=tk.X, pady=(0, 12))
@@ -394,6 +405,7 @@ class MainWindow:
         controls, buttons, history, and the board canvas.
         """
         self._refresh_player_summary()
+        self._refresh_timer_display()
         self._refresh_train_market()
         self._refresh_route_summary()
         self._refresh_card_options()
@@ -417,6 +429,55 @@ class MainWindow:
             f"Score {player.scoring_marker.score}    Buses {player.remaining_train_pieces}    "
             f"Tickets {len(player.destination_tickets)}"
         )
+
+    def _refresh_timer_display(self) -> None:
+        """Refresh the visible player timer panel."""
+        if self.timer_display_panel is not None:
+            self.timer_display_panel.update_display()
+
+    def start_timer_loop(self) -> None:
+        """Start the repeating UI timer update loop."""
+        if self.timer_update_job_id is not None:
+            return
+
+        self.timer_update_job_id = self.root.after(1000, self.update_timer_display)
+
+    def update_timer_display(self) -> None:
+        """Tick the active timer and refresh the visible timer labels."""
+        self.timer_update_job_id = None
+
+        if self.game.phase in {GamePhase.IN_PROGRESS, GamePhase.FINAL_ROUND}:
+            self.game.timer_manager.tick()
+            losing_player = self.game.timer_manager.get_losing_player()
+            if losing_player is not None:
+                self.handle_timer_timeout(losing_player)
+                return
+
+        self._refresh_timer_display()
+
+        if self.game.phase != GamePhase.FINISHED:
+            self.timer_update_job_id = self.root.after(1000, self.update_timer_display)
+
+    def handle_timer_timeout(self, player: Player) -> None:
+        """Handle a timer expiry in the UI.
+
+        Args:
+            player (Player): The player who ran out of time.
+        """
+        self.game.handle_timer_timeout(player)
+        winner = self.game.winner
+        winner_message = f" {winner.name} wins." if isinstance(winner, Player) else ""
+        message = f"{player.name} ran out of time and loses the game.{winner_message}"
+        self.status_text.set(message)
+        self._record_history(message)
+
+        if self.timer_display_panel is not None:
+            self.timer_display_panel.update_display()
+            self.timer_display_panel.show_timeout_message(player)
+
+        self._refresh_buttons()
+        self._refresh_history()
+        self._draw_board()
 
     def _refresh_train_market(self) -> None:
         """
@@ -1113,8 +1174,11 @@ class MainWindow:
             str: A short user-facing turn status message.
         """
         if bool(summary.get("game_finished")):
+            timed_out_player = summary.get("timed_out_player")
             winner = summary.get("winner")
             winner_name = winner.name if isinstance(winner, Player) else "Unknown player"
+            if isinstance(timed_out_player, Player):
+                return f"Game over. {timed_out_player.name} ran out of time. {winner_name} wins."
             return f"Game over. {winner_name} wins."
 
         next_player = summary.get("next_player")

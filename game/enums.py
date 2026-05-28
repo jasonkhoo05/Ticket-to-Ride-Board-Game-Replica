@@ -50,3 +50,17 @@ class Colour(Enum):
     PINK = auto()
     GRAY = auto()
     LOCOMOTIVE = auto()
+
+class TimerStatus(Enum):
+    """
+    Represents the current state of a player's countdown timer.
+
+    READY means the timer has not started yet. RUNNING means it is
+    counting down. PAUSED means the timer is stopped but still has time
+    left. EXPIRED means the player has no time remaining.
+    """
+
+    READY = auto()
+    RUNNING = auto()
+    PAUSED = auto()
+    EXPIRED = auto()

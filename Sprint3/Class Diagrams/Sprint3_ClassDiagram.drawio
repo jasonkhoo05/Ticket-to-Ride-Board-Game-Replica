@@ -863,12 +863,12 @@
     </mxGraphModel>
   </diagram>
   <diagram name="Sprint 3 Class Diagram" id="AJeq_N67osL0C73IF3VV">
-    <mxGraphModel dx="3305" dy="1370" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="4515" dy="3336" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-0" />
         <mxCell id="LqDqNLLIf-w0D7NXbTA7-1" parent="LqDqNLLIf-w0D7NXbTA7-0" />
         <mxCell id="2uTqmneMN3V-HZLuSoik-2" parent="LqDqNLLIf-w0D7NXbTA7-1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#990099;strokeColor=#6c8ebf;" value="" vertex="1">
-          <mxGeometry height="690" width="950" x="2600" y="1980" as="geometry" />
+          <mxGeometry height="890" width="950" x="2600" y="1980" as="geometry" />
         </mxCell>
         <mxCell id="GX-VpC6D8mGyHGsiKhZR-5" parent="LqDqNLLIf-w0D7NXbTA7-1" style="shape=folder;fontStyle=1;spacingTop=10;tabWidth=40;tabHeight=14;tabPosition=left;html=1;whiteSpace=wrap;fillColor=#00994D;strokeColor=#6c8ebf;" value="" vertex="1">
           <mxGeometry height="250" width="730" x="1751" y="2282" as="geometry" />
@@ -2159,11 +2159,11 @@
         </mxCell>
         <mxCell id="2uTqmneMN3V-HZLuSoik-0" connectable="0" parent="0Vl5bmCfnSN4Mbqih7FB-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="has" vertex="1">
           <mxGeometry relative="1" x="0.5023" y="-2" as="geometry">
-            <mxPoint x="-18" as="offset" />
+            <mxPoint x="-18" y="-50" as="offset" />
           </mxGeometry>
         </mxCell>
         <mxCell id="2uTqmneMN3V-HZLuSoik-1" parent="LqDqNLLIf-w0D7NXbTA7-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=90;" value="" vertex="1">
-          <mxGeometry height="10" width="10" x="2520" y="1760" as="geometry" />
+          <mxGeometry height="10" width="10" x="2520" y="1710" as="geometry" />
         </mxCell>
         <mxCell id="2uTqmneMN3V-HZLuSoik-3" parent="LqDqNLLIf-w0D7NXbTA7-1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;fontSize=11;" value="economy" vertex="1">
           <mxGeometry height="10" width="40" x="2620" y="1980" as="geometry" />
@@ -2207,11 +2207,47 @@
         <mxCell id="LKlmMK17c054xi47BOVz-8" parent="LqDqNLLIf-w0D7NXbTA7-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=0;" value="" vertex="1">
           <mxGeometry height="10" width="10" x="1997" y="2134" as="geometry" />
         </mxCell>
+        <mxCell id="5-TFPd0j1XTs8fPVcFEp-0" parent="LqDqNLLIf-w0D7NXbTA7-1" style="swimlane;fontStyle=1;align=center;verticalAlign=top;childLayout=stackLayout;horizontal=1;startSize=26;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;whiteSpace=wrap;html=1;swimlaneFillColor=default;fillColor=#0050EF;fontColor=#FFFFFF;" value="RouteEconomyProfile" vertex="1">
+          <mxGeometry height="160" width="370" x="2620" y="2680" as="geometry" />
+        </mxCell>
+        <mxCell id="5-TFPd0j1XTs8fPVcFEp-1" parent="5-TFPd0j1XTs8fPVcFEp-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="- claim_cost: int&lt;br&gt;- income_per_round: int" vertex="1">
+          <mxGeometry height="54" width="370" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="5-TFPd0j1XTs8fPVcFEp-2" parent="5-TFPd0j1XTs8fPVcFEp-0" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=inherit;" value="" vertex="1">
+          <mxGeometry height="8" width="370" y="80" as="geometry" />
+        </mxCell>
+        <mxCell id="5-TFPd0j1XTs8fPVcFEp-3" parent="5-TFPd0j1XTs8fPVcFEp-0" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=top;spacingLeft=4;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;whiteSpace=wrap;html=1;" value="+ get_claim_cost(): int&lt;br&gt;+ get_income_per_round(): int" vertex="1">
+          <mxGeometry height="72" width="370" y="88" as="geometry" />
+        </mxCell>
+        <mxCell id="Kcx0hlUraxy5RdbVG50Z-0" edge="1" parent="LqDqNLLIf-w0D7NXbTA7-1" source="LqDqNLLIf-w0D7NXbTA7-39" style="rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;edgeStyle=orthogonalEdgeStyle;" target="5-TFPd0j1XTs8fPVcFEp-0">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1320" y="1780" />
+              <mxPoint x="2520" y="1780" />
+              <mxPoint x="2520" y="2760" />
+            </Array>
+            <mxPoint x="2400" y="2720" as="sourcePoint" />
+            <mxPoint x="2645" y="2720" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Kcx0hlUraxy5RdbVG50Z-4" connectable="0" parent="Kcx0hlUraxy5RdbVG50Z-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="1" vertex="1">
+          <mxGeometry relative="1" x="-0.9896" y="-1" as="geometry">
+            <mxPoint x="11" y="-3" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Kcx0hlUraxy5RdbVG50Z-5" connectable="0" parent="Kcx0hlUraxy5RdbVG50Z-0" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" value="has" vertex="1">
+          <mxGeometry relative="1" x="0.0224" y="-2" as="geometry">
+            <mxPoint x="-7" y="8" as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="Kcx0hlUraxy5RdbVG50Z-6" parent="LqDqNLLIf-w0D7NXbTA7-1" style="triangle;whiteSpace=wrap;html=1;fillColor=#000000;rotation=0;" value="" vertex="1">
+          <mxGeometry height="10" width="10" x="2420" y="1791" as="geometry" />
+        </mxCell>
       </root>
     </mxGraphModel>
   </diagram>
   <diagram name="Money mechanism extension" id="LfIfmeHQ3FCbp5I-Om4y">
-    <mxGraphModel dx="3611" dy="1390" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+    <mxGraphModel dx="2807" dy="1043" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
       <root>
         <mxCell id="YGSgGpa8s65AAwPvTLK0-0" />
         <mxCell id="YGSgGpa8s65AAwPvTLK0-1" parent="YGSgGpa8s65AAwPvTLK0-0" />

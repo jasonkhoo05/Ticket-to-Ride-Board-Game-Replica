@@ -122,6 +122,7 @@ class DestinationTicketService:
         game.phase = GamePhase.IN_PROGRESS
         game.current_player_index = 0
         game.current_turn = Turn(current_player=game.players[game.current_player_index])
+        game.timer_manager.start_timer_for(game.current_turn.current_player)
 
     def _draw_initial_tickets_for_current_player(self, game: "Game") -> None:
         """Draw setup destination tickets for the current setup player."""

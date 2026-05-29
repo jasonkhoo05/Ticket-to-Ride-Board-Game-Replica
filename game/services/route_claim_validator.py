@@ -59,6 +59,7 @@ class RouteClaimValidator:
             self.validate_route_available(route),
             self.validate_double_route_rule(route, player, game),
             self.validate_enough_train_pieces(player, route),
+            self.validate_can_afford_route(player, route, game),
             self.validate_enough_cards(player, route, chosen_cards, chosen_colour),
         )
         return all(validations)
@@ -158,3 +159,21 @@ class RouteClaimValidator:
 
         # In larger games, a player still cannot claim both parallel routes.
         return parallel_route.claimed_by is not player
+
+    def validate_can_afford_route(
+        self,
+        player: "Player",
+        route: "Route",
+        game: "Game",
+    ) -> bool:
+        """Check whether the player can afford the route claim cost.
+
+        Args:
+            player (Player): The player attempting the claim.
+            route (Route): The route being claimed.
+            game (Game): The current game state.
+
+        Returns:
+            bool: True if the player can pay the route cost, otherwise False.
+        """
+        return game.economy_manager.can_afford_route(player, route)

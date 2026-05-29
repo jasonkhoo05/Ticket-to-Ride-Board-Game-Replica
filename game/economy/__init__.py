@@ -1,0 +1,1 @@
+"""Money system extension package."""

@@ -13,6 +13,7 @@ from game.models.scoring_marker import ScoringMarker
 
 if TYPE_CHECKING:    
     from game.models.route import Route
+    from game.economy.money_account import MoneyAccount
 
 
 @dataclass(slots=True)
@@ -39,6 +40,7 @@ class Player:
     remaining_train_pieces: int = 17
     has_lost: bool = False
     loss_reason: str | None = None
+    money_account: "MoneyAccount | None" = None
 
     def mark_as_lost(self, reason: str) -> None:
         """Mark the player as having lost the game.
@@ -117,3 +119,22 @@ class Player:
             int: The number of remaining train pieces.
         """
         return self.remaining_train_pieces
+
+    def is_bankrupt(self) -> bool:
+        """Check whether the player is bankrupt.
+
+        Returns:
+            bool: True if the player has a bankrupt money account, otherwise
+            False.
+        """
+        return self.money_account is not None and self.money_account.is_bankrupt()
+
+    def get_money_balance(self) -> int:
+        """Return the player's current money balance.
+
+        Returns:
+            int: The player's money balance, or 0 if no account exists.
+        """
+        if self.money_account is None:
+            return 0
+        return self.money_account.balance

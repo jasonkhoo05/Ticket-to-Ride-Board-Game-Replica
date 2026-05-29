@@ -18,6 +18,7 @@ from game.services.route_claim_service import RouteClaimService
 from game.services.train_car_draw_service import TrainCarDrawService
 from game.services.turn_manager import TurnManager
 from game.timer.timer_manager import TimerManager
+from game.economy.economy_manager import EconomyManager
 
 if TYPE_CHECKING:
     from game.cards.train_car_card import TrainCarCard
@@ -65,6 +66,51 @@ class Game:
     last_turn_summary: dict[str, object] | None = None
     timer_manager: TimerManager = field(default_factory=TimerManager)
     timed_out_players: list[Player] = field(default_factory=list)
+    economy_manager: EconomyManager = field(default_factory=EconomyManager)
+
+    def __post_init__(self) -> None:
+        """Create default money accounts for manually constructed games."""
+        if self.players and not self.economy_manager.accounts:
+            self.economy_manager = EconomyManager.create_for_players(self.players)
+
+    def get_active_players(self) -> list[Player]:
+        """Return all players who have not lost the game.
+
+        Returns:
+            list[Player]: The players who are still active.
+        """
+        return [player for player in self.players if self.is_player_active(player)]
+
+    def handle_bankruptcy(self, player: Player) -> None:
+        """Handle a player losing because their money reached zero or below.
+
+        Args:
+            player (Player): The player who became bankrupt.
+
+        Returns:
+            None.
+        """
+        player.mark_as_lost("Bankrupt.")
+
+        if player is self.timer_manager.active_player:
+            self.timer_manager.pause_current_timer()
+
+        active_players = self.get_active_players()
+        if len(active_players) > 1:
+            return
+
+        self.phase = GamePhase.FINISHED
+        self.current_turn = None
+        self.timer_manager.pause_current_timer()
+        self.winner = active_players[0] if active_players else None
+        self.last_turn_summary = {
+            "finished_player": player,
+            "next_player": None,
+            "final_round_started": False,
+            "game_finished": True,
+            "winner": self.winner,
+            "bankrupt_player": player,
+        }
 
     def handle_timer_timeout(self, player: Player) -> None:
         """Handle a player losing because their timer reached zero.

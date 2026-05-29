@@ -7,6 +7,8 @@ from typing import TYPE_CHECKING
 
 from game.enums import Colour
 from game.rules.route_claim_rule import RouteClaimRule, StandardRouteClaimRule
+from game.economy.economy_rule import DefaultEconomyRule
+from game.economy.route_economy_profile import RouteEconomyProfile
 
 if TYPE_CHECKING:
     from game.cards.train_car_card import TrainCarCard
@@ -40,6 +42,23 @@ class Route:
     claimed_by: "Player | None" = None
     parallel_route: "Route | None" = None
     claim_rule: RouteClaimRule = field(default_factory=StandardRouteClaimRule)
+    economy_profile: RouteEconomyProfile = field(default_factory=RouteEconomyProfile)
+
+    def __post_init__(self) -> None:
+        """Create a default money profile when one was not provided."""
+        if (
+            self.economy_profile.get_claim_cost() != 0
+            or self.economy_profile.get_income_per_round() != 0
+        ):
+            return
+
+        required_locomotives = int(
+            getattr(self.claim_rule, "required_locomotives", 0),
+        )
+        self.economy_profile = DefaultEconomyRule().create_route_economy_profile(
+            route_length=self.length,
+            required_locomotives=required_locomotives,
+        )
 
     def is_available(self) -> bool:
         """Check whether the route is available to be claimed.

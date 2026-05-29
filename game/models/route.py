@@ -33,6 +33,8 @@ class Route:
             exists.
         claim_rule (RouteClaimRule): The rule used to validate card payment
             for this route.
+        economy_profile (RouteEconomyProfile): The route's claim cost and
+            end-of-round income values.
     """
 
     length: int

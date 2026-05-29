@@ -9,6 +9,12 @@ class GamePhase(Enum):
 
     The phase controls which actions are available and how the game advances
     through setup, normal play, final round, and finished states.
+
+    Values:
+        SETUP: Initial destination ticket selection is in progress.
+        IN_PROGRESS: Normal player turns are being played.
+        FINAL_ROUND: The end-game countdown has started.
+        FINISHED: The game has ended and a winner has been determined.
     """
 
     SETUP = auto()
@@ -24,6 +30,12 @@ class TurnActionType(Enum):
     A turn starts with no action taken. Once the player draws cards, draws
     destination tickets, or claims a route, the turn uses that action type to
     enforce turn rules.
+
+    Values:
+        NONE: No turn action has been taken yet.
+        DRAW_TRAIN_CARD: The player is using the train-card draw action.
+        DRAW_DESTINATION_TICKETS: The player is resolving destination tickets.
+        CLAIM_ROUTE: The player claimed a route this turn.
     """
 
     NONE = auto()
@@ -38,6 +50,18 @@ class Colour(Enum):
 
     Regular colours can appear on both cards and routes. Gray is used for
     flexible route requirements, while locomotive is used for wild train cards.
+
+    Values:
+        RED: Red train card or route colour.
+        BLUE: Blue train card or route colour.
+        GREEN: Green train card or route colour.
+        YELLOW: Yellow train card or route colour.
+        BLACK: Black train card or route colour.
+        WHITE: White train card or route colour.
+        ORANGE: Orange train card or route colour.
+        PINK: Pink train card or route colour.
+        GRAY: Flexible route colour decided by the selected cards.
+        LOCOMOTIVE: Wild train card colour.
     """
 
     RED = auto()

@@ -22,7 +22,13 @@ class TrainCarDrawService:
         player: "Player",
         face_up_index: int | None = None,
     ) -> "TrainCarCard | None":
-        """Draw a train car card for the current player."""
+        """Draw a train car card for the current player.
+
+        A blind draw may be followed by another draw, including when it reveals
+        a Locomotive. Drawing a face-up Locomotive ends the train-card draw
+        action immediately, and a face-up Locomotive cannot be taken as the
+        second draw.
+        """
         if game.current_turn is None or game.current_turn.current_player != player:
             return None
 

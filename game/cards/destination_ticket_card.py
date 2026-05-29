@@ -18,6 +18,11 @@ class DestinationTicketCard:
     their claimed routes. At the end of the game, the player gains the listed
     points if the cities are connected, or loses the same number of points if
     they are not connected.
+
+    Attributes:
+        from_city (City): The origin city for the ticket.
+        to_city (City): The destination city for the ticket.
+        points (int): The point value gained or lost during final scoring.
     """
     from_city: "City"
     to_city: "City"

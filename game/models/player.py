@@ -30,6 +30,11 @@ class Player:
             destination ticket cards.
         remaining_train_pieces (int): The number of train pieces the player
             has remaining.
+        has_lost (bool): Whether the player has been eliminated by timeout or
+            bankruptcy.
+        loss_reason (str | None): The recorded reason the player lost.
+        money_account (MoneyAccount | None): The player's economy account when
+            the money extension is active.
     """
     name: str
     piece_colour: Colour | None = None

@@ -49,7 +49,7 @@ ROUTE_COLOURS = {
 
 
 class BoardView:
-    """Render the board and handle route selection on a Tkinter canvas."""
+    """Render the board, ferry icons, and route selection on a Tkinter canvas."""
 
     def __init__(
         self,

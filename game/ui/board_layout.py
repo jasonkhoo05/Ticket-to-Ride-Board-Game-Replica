@@ -15,6 +15,12 @@ class BoardLayout:
     The layout records the original board dimensions and the unscaled city
     coordinates used by the demo map. It provides helpers for retrieving raw
     positions and scaling them to the current canvas size.
+
+    Attributes:
+        width (int): The reference board width used by stored coordinates.
+        height (int): The reference board height used by stored coordinates.
+        city_positions (dict[str, tuple[int, int]]): City names mapped to
+            unscaled board coordinates.
     """
 
     width: int

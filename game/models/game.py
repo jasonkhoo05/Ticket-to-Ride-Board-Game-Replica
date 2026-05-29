@@ -50,6 +50,11 @@ class Game:
             not finished.
         last_turn_summary (dict[str, object] | None): A summary of the most
             recently completed turn.
+        timer_manager (TimerManager): The service that coordinates player
+            countdown timers.
+        timed_out_players (list[Player]): Players who have lost by timer expiry.
+        economy_manager (EconomyManager): The service that coordinates player
+            money accounts, route costs, income, maintenance, and bankruptcy.
     """
     players: list[Player] = field(default_factory=list)
     board: Board = field(default_factory=Board)

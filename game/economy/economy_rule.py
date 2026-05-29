@@ -45,7 +45,17 @@ class EconomyRule(ABC):
 
 @dataclass(frozen=True, slots=True)
 class DefaultEconomyRule(EconomyRule):
-    """Default money rules for the Sprint 3 money system extension."""
+    """Default money rules for the Sprint 3 money system extension.
+
+    Attributes:
+        starting_money (int): The balance assigned to each player at setup.
+        route_cost_per_length (int): Claim cost added for each route segment.
+        route_income_per_length (int): End-of-round income per claimed segment.
+        ferry_cost_per_locomotive (int): Extra claim cost per required
+            Locomotive symbol on a ferry route.
+        ferry_income_per_locomotive (int): Extra end-of-round income per
+            required Locomotive symbol on a ferry route.
+    """
 
     starting_money: int = 100
     route_cost_per_length: int = 8

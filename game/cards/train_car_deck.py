@@ -19,6 +19,12 @@ class TrainCarDeck:
     car cards. It supports dealing initial cards, drawing blind cards, drawing
     face-up cards, replacing face-up cards, discarding used cards, and reshuffling
     discarded cards back into the draw pile when needed.
+
+    Attributes:
+        draw_pile (list[TrainCarCard]): The hidden cards available for blind
+            draws and market replacements.
+        face_up_cards (list[TrainCarCard]): The visible train card market.
+        discard_pile (list[TrainCarCard]): Spent cards waiting to be reshuffled.
     """
 
     draw_pile: list[TrainCarCard] = field(default_factory=list)

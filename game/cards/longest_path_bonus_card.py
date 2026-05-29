@@ -17,6 +17,9 @@ class LongestPathBonusCard:
     This bonus is awarded during final scoring to the player or players who have
     the longest continuous path of claimed routes. If multiple players tie for
     the longest path, all tied players should receive the bonus.
+
+    Attributes:
+        bonus_points (int): The number of points awarded to each bonus winner.
     """
     bonus_points: int = 10
 

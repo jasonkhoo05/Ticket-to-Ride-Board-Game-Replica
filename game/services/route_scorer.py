@@ -8,6 +8,9 @@ class RouteScorer:
     This service stores the Ticket to Ride route scoring table and provides a
     helper method for converting a route length into the number of points
     awarded when that route is claimed.
+
+    Attributes:
+        POINTS_BY_LENGTH (dict[int, int]): Route length to score lookup table.
     """
 
     POINTS_BY_LENGTH = {

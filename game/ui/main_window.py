@@ -80,7 +80,9 @@ class MainWindow:
 
     The window owns the demo game state, renders the board and sidebar, and
     turns user actions such as drawing cards, claiming routes, and keeping
-    destination tickets into calls on the game model.
+    destination tickets into calls on the game model. It also keeps the timer,
+    money, ferry-route, and end-of-round economy displays in sync with the
+    model.
     """
 
     def __init__(self) -> None:

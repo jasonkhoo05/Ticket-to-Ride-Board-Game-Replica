@@ -151,6 +151,10 @@ class DemoGameSetup:
     This data class is returned by DemoGameFactory after the demo game state has
     been created. It keeps the gameplay model and UI layout information together
     so the UI can render the board and interact with the game state.
+
+    Attributes:
+        game (Game): The configured game model.
+        board_layout (BoardLayout): The board coordinates used by the UI.
     """
 
     game: Game
@@ -162,9 +166,10 @@ class DemoGameFactory:
     Creates a preconfigured demo game for the Ticket to Ride UI.
 
     This factory builds a playable demo setup by creating the board layout,
-    cities, routes, players, destination ticket deck, and initial card state.
-    The generated game is intended to be used by the UI as a ready-to-run
-    starting state rather than being built manually in the interface code.
+    cities, normal and ferry routes, players, destination ticket deck, timer
+    manager, economy manager, and initial card state. The generated game is
+    intended to be used by the UI as a ready-to-run starting state rather than
+    being built manually in the interface code.
     """
 
     def create(self) -> DemoGameSetup:
@@ -295,7 +300,15 @@ class DemoGameFactory:
         )
 
     def _get_required_locomotives(self, route_spec: RouteSpec) -> int:
-        """Return the number of required Locomotives for a route specification."""
+        """Return the number of required Locomotives for a route specification.
+
+        Args:
+            route_spec (RouteSpec): The route data tuple, optionally containing
+                a fifth ferry Locomotive requirement value.
+
+        Returns:
+            int: The required Locomotive count, or 0 for a standard route.
+        """
         if len(route_spec) < 5:
             return 0
         return route_spec[4]
@@ -366,8 +379,8 @@ class DemoGameFactory:
             routes (list[Route]): The routes on the board.
 
         Returns:
-            Game: The created game with players, tickets, cities, routes, and
-            player timers.
+            Game: The created game with players, tickets, cities, routes,
+            player timers, and money accounts.
         """
         players = self._create_players()
         game = Game(

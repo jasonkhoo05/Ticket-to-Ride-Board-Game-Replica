@@ -20,8 +20,8 @@ class RouteClaimValidator:
 
     This service groups the route-claiming rules used by the game model. It
     checks turn state, route availability, double-route restrictions, available
-    train pieces, and whether the selected cards satisfy the route colour and
-    length requirements.
+    train pieces, route affordability, and whether the selected cards satisfy
+    the route colour, length, standard route, or ferry route requirements.
     """
 
     def can_claim(

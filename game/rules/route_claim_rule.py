@@ -15,7 +15,12 @@ if TYPE_CHECKING:
 
 
 class RouteClaimRule(ABC):
-    """Define the interface for validating route card payments."""
+    """Define the interface for validating route card payments.
+
+    Attributes:
+        required_locomotives (int): Required Locomotive symbols for route types
+            that need them. Standard routes use 0.
+    """
 
     required_locomotives: int = 0
 
@@ -84,7 +89,11 @@ class RouteClaimRule(ABC):
 
 @dataclass(frozen=True, slots=True)
 class StandardRouteClaimRule(RouteClaimRule):
-    """Validate normal route claims."""
+    """Validate normal route claims.
+
+    Attributes:
+        required_locomotives (int): Always 0 for standard routes.
+    """
 
     required_locomotives: int = 0
 
@@ -112,7 +121,18 @@ class StandardRouteClaimRule(RouteClaimRule):
 
 @dataclass(frozen=True, slots=True)
 class FerryRouteClaimRule(RouteClaimRule):
-    """Validate ferry route claims with required Locomotive symbols."""
+    """Validate ferry route claims with required Locomotive symbols.
+
+    Ferry routes require a fixed number of Locomotive cards unless the player
+    substitutes each missing Locomotive with a configured number of other valid
+    cards.
+
+    Attributes:
+        required_locomotives (int): The number of Locomotive symbols printed on
+            the ferry route.
+        substitute_cards_per_locomotive (int): The number of non-Locomotive
+            cards that can replace one missing required Locomotive.
+    """
 
     required_locomotives: int
     substitute_cards_per_locomotive: int = 3

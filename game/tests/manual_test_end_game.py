@@ -307,6 +307,12 @@ def test_tied_longest_path_bonus():
 
 
 def test_tie_break_by_completed_destination_tickets():
+    """
+    Check the completed-destination-ticket winner tie-break.
+
+    This test gives both players the same score, then gives only one tied
+    player a completed destination ticket so that player wins the tie-break.
+    """
     city_a = City("A")
     city_b = City("B")
     city_c = City("C")
@@ -350,6 +356,12 @@ def test_tie_break_by_completed_destination_tickets():
 
 
 def test_tie_break_by_longest_path_bonus():
+    """
+    Check the longest-path winner tie-break after completed tickets are tied.
+
+    This test keeps the tied players equal on score and completed tickets, then
+    gives one player the longer claimed route path so that player wins.
+    """
     city_a = City("A")
     city_b = City("B")
     city_c = City("C")

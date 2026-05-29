@@ -1,1 +1,1 @@
-"""Money system extension package."""
+"""Money account, route economy, maintenance, and bankruptcy helpers."""

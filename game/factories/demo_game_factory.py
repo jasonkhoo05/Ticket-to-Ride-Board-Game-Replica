@@ -18,6 +18,9 @@ from game.rules.route_claim_rule import (
 )
 from game.ui.board_layout import BoardLayout
 from game.timer.timer_manager import TimerManager
+from game.economy.economy_manager import EconomyManager
+from game.economy.economy_rule import DefaultEconomyRule
+from game.economy.route_economy_profile import RouteEconomyProfile
 
 
 CityMap = dict[str, City]
@@ -26,6 +29,7 @@ RouteGroupSpec = tuple[RouteSpec, ...]
 TicketSpec = tuple[str, str, int]
 
 TIMER_LIMIT_SECONDS = 15 * 60
+DEFAULT_ECONOMY_RULE = DefaultEconomyRule()
 
 CITY_POSITIONS: dict[str, tuple[int, int]] = {
     "Regents park": (280, 100),
@@ -243,6 +247,7 @@ class DemoGameFactory:
             city_a=cities[city_a_name],
             city_b=cities[city_b_name],
             claim_rule=self._create_claim_rule(route_spec),
+            economy_profile=self._create_route_economy_profile(route_spec),
         )
     
     def _create_claim_rule(self, route_spec: RouteSpec) -> RouteClaimRule:
@@ -270,6 +275,24 @@ class DemoGameFactory:
             return StandardRouteClaimRule()
 
         return FerryRouteClaimRule(required_locomotives=required_locomotives)
+
+    def _create_route_economy_profile(
+        self,
+        route_spec: RouteSpec,
+    ) -> RouteEconomyProfile:
+        """Create the route economy profile for a route specification.
+
+        Args:
+            route_spec (RouteSpec): The route length, colour, city names, and
+                optional required Locomotive symbols.
+
+        Returns:
+            RouteEconomyProfile: The money profile for the route.
+        """
+        return DEFAULT_ECONOMY_RULE.create_route_economy_profile(
+            route_length=route_spec[0],
+            required_locomotives=self._get_required_locomotives(route_spec),
+        )
 
     def _get_required_locomotives(self, route_spec: RouteSpec) -> int:
         """Return the number of required Locomotives for a route specification."""
@@ -352,6 +375,7 @@ class DemoGameFactory:
             destination_ticket_deck=self._create_destination_ticket_deck(cities),
             phase=GamePhase.SETUP,
             timer_manager=self._create_timer_manager(players),
+            economy_manager=self._create_economy_manager(players),
         )
         game.board.cities = list(cities.values())
         game.board.routes = routes
@@ -369,6 +393,20 @@ class DemoGameFactory:
         return TimerManager.create_for_players(
             players,
             timer_limit_seconds=TIMER_LIMIT_SECONDS,
+        )
+
+    def _create_economy_manager(self, players: list[Player]) -> EconomyManager:
+        """Create the economy manager for the demo game.
+
+        Args:
+            players (list[Player]): The players that need money accounts.
+
+        Returns:
+            EconomyManager: The manager with one account for each player.
+        """
+        return EconomyManager.create_for_players(
+            players,
+            economy_rule=DEFAULT_ECONOMY_RULE,
         )
 
     def _deal_initial_state(self, game: Game) -> None:

@@ -64,3 +64,14 @@ class TimerStatus(Enum):
     RUNNING = auto()
     PAUSED = auto()
     EXPIRED = auto()
+
+class MoneyStatus(Enum):
+    """
+    Represents the state of a player's money account.
+
+    ACTIVE means the player still has money available. BANKRUPT means the
+    player's balance has reached zero or below and the player has lost.
+    """
+
+    ACTIVE = auto()
+    BANKRUPT = auto()

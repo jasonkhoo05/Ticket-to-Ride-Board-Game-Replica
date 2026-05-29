@@ -16,6 +16,7 @@ from game.factories.demo_game_factory import DemoGameFactory
 from game.models.player import Player
 from game.ui.board_view import BoardView
 from game.ui.timer_display_panel import TimerDisplayPanel
+from game.ui.money_display_panel import MoneyDisplayPanel
 
 BACKGROUND_MAP_PATH = Path(__file__).resolve().parent.parent / "assets" / "backgroundmap.png"
 TRAIN_CARD_ASSET_DIR = Path(__file__).resolve().parent.parent / "assets" / "train_cards"
@@ -117,6 +118,7 @@ class MainWindow:
         self.train_card_images = self._load_train_card_images()
         self.timer_display_panel: TimerDisplayPanel | None = None
         self.timer_update_job_id: object | None = None
+        self.money_display_panel: MoneyDisplayPanel | None = None
 
         self._configure_styles()
         self._build_layout()
@@ -209,6 +211,13 @@ class MainWindow:
         )
         self.timer_display_panel.pack(fill=tk.X, pady=(0, 12))
         self.timer_display_panel.render_timers(self.game.players)
+
+        self.money_display_panel = MoneyDisplayPanel(
+            self.sidebar_content,
+            self.game.economy_manager,
+        )
+        self.money_display_panel.pack(fill=tk.X, pady=(0, 12))
+        self.money_display_panel.render_money_accounts(self.game.players)
 
         self.history_section = ttk.LabelFrame(self.sidebar_content, text="History", padding=12)
         self.history_section.pack(fill=tk.X, pady=(0, 12))
@@ -406,6 +415,7 @@ class MainWindow:
         """
         self._refresh_player_summary()
         self._refresh_timer_display()
+        self._refresh_money_display()
         self._refresh_train_market()
         self._refresh_route_summary()
         self._refresh_card_options()
@@ -427,7 +437,8 @@ class MainWindow:
         )
         self.turn_meta_text.set(
             f"Score {player.scoring_marker.score}    Buses {player.remaining_train_pieces}    "
-            f"Tickets {len(player.destination_tickets)}"
+            f"Tickets {len(player.destination_tickets)}    Money ${player.get_money_balance()}\n"
+            f"Round {self.game.economy_manager.current_round}"
         )
 
     def _refresh_timer_display(self) -> None:
@@ -435,6 +446,11 @@ class MainWindow:
         if self.timer_display_panel is not None:
             self.timer_display_panel.update_display()
 
+    def _refresh_money_display(self) -> None:
+        """Refresh the visible player money panel."""
+        if self.money_display_panel is not None:
+            self.money_display_panel.update_display(self._current_player())
+        
     def start_timer_loop(self) -> None:
         """Start the repeating UI timer update loop."""
         if self.timer_update_job_id is not None:
@@ -520,7 +536,12 @@ class MainWindow:
 
         route_colour = route.colour_requirement.name.title()
         self.selected_route_text.set(f"{route.city_a.name} -> {route.city_b.name}")
-        self.selected_route_meta_text.set(f"Length {route.length}    Colour {route_colour}")
+        claim_cost = route.economy_profile.get_claim_cost()
+        income = route.economy_profile.get_income_per_round()
+        self.selected_route_meta_text.set(
+            f"Length {route.length}    Colour {route_colour}\n"
+            f"Cost ${claim_cost}    Income ${income}/round"
+        )
         if route.claimed_by is not None:
             self.selected_route_status_text.set(f"Claimed by {route.claimed_by.name}")
             return
@@ -991,17 +1012,29 @@ class MainWindow:
             )
             return
 
+        route_cost = route.economy_profile.get_claim_cost()
         if self.game.claim_route(player, route, chosen_cards, chosen_colour):
             self.selected_hand_indices.clear()
-            message = f"{player.name} claimed {route.city_a.name} to {route.city_b.name}."
+            message = (
+                f"{player.name} claimed {route.city_a.name} to {route.city_b.name} "
+                f"for ${route_cost}. Balance: ${player.get_money_balance()}."
+            )
             self.status_text.set(message)
             self._record_history(message)
+
+            if player.is_bankrupt():
+                bankrupt_message = self._bankruptcy_message(player)
+                self.status_text.set(bankrupt_message)
+                self._record_history(bankrupt_message)
+                if self.money_display_panel is not None:
+                    self.money_display_panel.show_bankruptcy_message(player)
+
             self._refresh_all()
             return
 
         messagebox.showwarning(
             "Route not claimed",
-            "Select an available route and exactly enough matching cards for its length.",
+            self._claim_failure_message(route),
         )
 
     def _draw_destination_tickets(self) -> None:
@@ -1173,23 +1206,65 @@ class MainWindow:
         Returns:
             str: A short user-facing turn status message.
         """
+        economy_text = self._economy_summary_message(summary.get("economy_summary"))
         if bool(summary.get("game_finished")):
             timed_out_player = summary.get("timed_out_player")
+            bankrupt_player = summary.get("bankrupt_player")
             winner = summary.get("winner")
             winner_name = winner.name if isinstance(winner, Player) else "Unknown player"
+
             if isinstance(timed_out_player, Player):
                 return f"Game over. {timed_out_player.name} ran out of time. {winner_name} wins."
+
+            if isinstance(bankrupt_player, Player):
+                return f"Game over. {bankrupt_player.name} is bankrupt. {winner_name} wins."
+
+            if economy_text:
+                return f"{economy_text} Game over. {winner_name} wins."
+
             return f"Game over. {winner_name} wins."
+
+        prefix = f"{economy_text} " if economy_text else ""
 
         next_player = summary.get("next_player")
         if not isinstance(next_player, Player):
             return "Turn ended."
 
         if bool(summary.get("final_round_started")):
-            return f"Final round begins. {next_player.name}'s turn."
+            return f"{prefix}Final round begins. {next_player.name}'s turn."
 
-        return f"{next_player.name}'s turn."
+        return f"{prefix}{next_player.name}'s turn."
 
+    def _economy_summary_message(self, economy_summary: object) -> str:
+        """Build readable text for an end-of-round economy summary."""
+        if not isinstance(economy_summary, dict):
+            return ""
+
+        completed_round = economy_summary.get("completed_round")
+        maintenance_cost = economy_summary.get("maintenance_cost")
+        bankrupt_players = economy_summary.get("bankrupt_players", [])
+
+        message = (
+            f"Round {completed_round} economy applied. "
+            f"Maintenance cost: ${maintenance_cost}."
+        )
+
+        if isinstance(bankrupt_players, list) and bankrupt_players:
+            bankrupt_names = ", ".join(
+                player.name for player in bankrupt_players if isinstance(player, Player)
+            )
+            if bankrupt_names:
+                message += f" Bankrupt: {bankrupt_names}."
+
+        return message
+
+    def _bankruptcy_message(self, player: Player) -> str:
+        """Return a readable bankruptcy status message."""
+        winner = self.game.winner
+        if isinstance(winner, Player):
+            return f"{player.name} is bankrupt and loses the game. {winner.name} wins."
+        return f"{player.name} is bankrupt and loses the game."
+    
     def _selected_route(self):
         """
         Return the currently selected route.
@@ -1413,6 +1488,16 @@ class MainWindow:
 
     def _claim_failure_message(self, route) -> str:
         """Return a specific warning message for a failed route claim."""
+        player = self._current_player()
+        route_cost = route.economy_profile.get_claim_cost()
+
+        if not self.game.economy_manager.can_afford_route(player, route):
+            return (
+                f"{player.name} does not have enough money. "
+                f"This route costs ${route_cost}, but the player only has "
+                f"${player.get_money_balance()}."
+            )
+
         if self._is_ferry_route(route):
             if route.colour_requirement == Colour.GRAY:
                 return (

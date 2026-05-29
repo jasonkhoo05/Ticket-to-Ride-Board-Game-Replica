@@ -42,6 +42,7 @@ class RouteClaimService:
         if not validator.can_claim(player, route, chosen_cards, chosen_colour, game):
             return False
 
+        game.economy_manager.pay_route_claim_cost(player, route)
         route.claim_by(player)
         player.remove_cards(chosen_cards)
         game.train_car_deck.discard(list(chosen_cards))
@@ -49,6 +50,10 @@ class RouteClaimService:
         player.add_claimed_route(route)
         self._award_route_points(player, route)
         self._mark_route_claim_action(game)
+
+        if player.is_bankrupt():
+            game.economy_manager.handle_bankruptcy(player, game)
+
         return True
 
     def _award_route_points(self, player: "Player", route: "Route") -> None:

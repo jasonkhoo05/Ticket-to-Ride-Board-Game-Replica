@@ -39,14 +39,33 @@ class TurnManager:
         game.timer_manager.pause_current_timer()
         was_in_final_round = game.phase == GamePhase.FINAL_ROUND
         final_round_started = False
+        economy_summary = None
 
         if game.phase == GamePhase.IN_PROGRESS and self.check_end_game_trigger(game):
             self.start_final_round(game, finished_player)
             final_round_started = True
 
+        if self._is_round_complete(game, finished_player):
+            economy_summary = game.economy_manager.process_end_of_round(game)
+            if game.phase == GamePhase.FINISHED:
+                bankrupt_players = economy_summary.get("bankrupt_players", [])
+                bankrupt_player = bankrupt_players[0] if bankrupt_players else None
+                game.last_turn_summary = {
+                    "finished_player": finished_player,
+                    "next_player": None,
+                    "final_round_started": final_round_started,
+                    "game_finished": True,
+                    "winner": game.winner,
+                    "bankrupt_player": bankrupt_player,
+                    "economy_summary": economy_summary,
+                }
+                return dict(game.last_turn_summary)
+
         if was_in_final_round:
             final_round_summary = self._process_final_round_turn(game, finished_player)
             if final_round_summary is not None:
+                final_round_summary["economy_summary"] = economy_summary
+                game.last_turn_summary = dict(final_round_summary)
                 return final_round_summary
 
         next_player = self._move_to_next_player(game)
@@ -57,6 +76,7 @@ class TurnManager:
             "final_round_started": final_round_started,
             "game_finished": False,
             "winner": None,
+            "economy_summary": economy_summary,
         }
         return dict(game.last_turn_summary)
 
@@ -141,6 +161,19 @@ class TurnManager:
             "winner": game.winner,
         }
         return dict(game.last_turn_summary)
+
+    def _is_round_complete(self, game: "Game", finished_player: "Player") -> bool:
+        """Check whether the finished player completed the current round.
+
+        Args:
+            game (Game): The current game state.
+            finished_player (Player): The player whose turn just ended.
+
+        Returns:
+            bool: True if every active player has had a turn this round.
+        """
+        active_players = game.get_active_players()
+        return bool(active_players) and finished_player is active_players[-1]
 
     def _move_to_next_player(self, game: "Game") -> "Player":
         """Move the current turn to the next active player and return that player."""

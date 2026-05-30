@@ -46,4 +46,4 @@ python -m game
 
 
 Link to Contribution log on Google doc:
-https://docs.google.com/spreadsheets/d/1UabftJd1rP0staMU2UzkXOGtD0zYtqcg/edit?gid=2113987044#gid=2113987044
+https://docs.google.com/spreadsheets/d/1Xk1h77-2c0J1S4uRfc4prczKmJShQtsY/edit?usp=drive_link&ouid=109923493699607164530&rtpof=true&sd=true

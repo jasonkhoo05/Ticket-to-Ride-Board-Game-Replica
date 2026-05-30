@@ -1,0 +1,25 @@
+Ticket To Ride Express - Executable Instructions
+
+Target platform:
+Windows 10 / Windows 11
+
+How to run:
+1. Unzip the submitted folder.
+2. Double-click TicketToRideExpress.exe.
+3. The Ticket to Ride game window should open.
+
+How to build from source:
+1. Open Command Prompt or PowerShell in the project root folder.
+2. Run:
+   py -m venv .venv
+   .venv\Scripts\activate
+   python -m pip install --upgrade pip
+   pip install pyinstaller
+3. Run:
+   pyinstaller --clean --noconfirm --onefile --windowed --name "TicketToRideExpress" --add-data "game/assets;game/assets" game/main.py
+4. The executable will be created at:
+   dist\TicketToRideExpress.exe
+
+Notes:
+The executable includes the required Python code and game image assets.
+No IDE is required to run the game.

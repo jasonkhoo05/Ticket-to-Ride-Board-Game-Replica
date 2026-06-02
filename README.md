@@ -1,6 +1,6 @@
 # FIT3077 Repository
 
-This repository contains the Sprint 1, Sprint 2, and Sprint 3 work for the FIT3077 Ticket to Ride project. The main implementation is a Python/Tkinter prototype of a two-player Ticket to Ride game using the London map.
+This repository contains the Sprint 1, Sprint 2, and Sprint 3 work for the Ticket to Ride project. The main implementation is a Python/Tkinter prototype of a two-player Ticket to Ride game using the London map.
 
 The project implements the basic Ticket to Ride gameplay flow, including:
 
